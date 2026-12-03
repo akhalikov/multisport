@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-02",
+ "verdict": "EASY",
+ "acwr": 1.32,
+ "acuteTss": 339.9,
+ "chronicWeeklyTss": 258.0,
+ "tsb": -24.5,
+ "reasons": [
+  "Load is climbing fast: 1.32\u00d7 your usual week. Keep today easy.",
+  "HRV is below your normal band last night."
+ ]
+}

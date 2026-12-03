@@ -1,0 +1,20 @@
+package multisport.infrastructure.outbound
+
+import jakarta.enterprise.context.ApplicationScoped
+import multisport.jooq.tables.references.ACTIVITIES
+import multisport.jooq.tables.references.ATHLETES
+import multisport.jooq.tables.references.DAILY_RECOVERY
+import multisport.jooq.tables.references.GATE_CONFIRMATIONS
+import org.jooq.DSLContext
+
+@ApplicationScoped
+class TestDatabase(private val dsl: DSLContext) {
+
+    // HR zones and splits go with their activity (ON DELETE CASCADE).
+    fun clear() {
+        dsl.deleteFrom(GATE_CONFIRMATIONS).execute()
+        dsl.deleteFrom(DAILY_RECOVERY).execute()
+        dsl.deleteFrom(ACTIVITIES).execute()
+        dsl.deleteFrom(ATHLETES).execute()
+    }
+}

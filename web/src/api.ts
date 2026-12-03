@@ -1,0 +1,157 @@
+// Shapes from ADR 0009 (the engine API) and ADR 0010 (login).
+
+export type Verdict = 'GO' | 'EASY' | 'REST' | 'INSUFFICIENT_DATA'
+
+export interface Today {
+  date: string
+  verdict: Verdict
+  acwr: number | null
+  acuteTss: number | null
+  chronicWeeklyTss: number | null
+  tsb: number | null
+  reasons: string[]
+}
+
+export type WeekType = 'LOAD' | 'RECOVERY' | 'TAPER' | 'RACE'
+
+export interface SportHours {
+  swim: number
+  bike: number
+  run: number
+  strength: number
+  total: number
+}
+
+export interface SeasonWeek {
+  index: number
+  weekStart: string
+  block: string
+  blockLabel: string
+  phase: string
+  type: WeekType
+  targetHours: number
+  sportHours: SportHours
+  focus: string
+  events: string[]
+}
+
+export interface Finding {
+  severity: 'ERROR' | 'WARNING'
+  rule: string
+  date: string | null
+  message: string
+}
+
+export interface Season {
+  weeks: SeasonWeek[]
+  assumptions: string[]
+  findings: Finding[]
+}
+
+export interface FitnessDay {
+  date: string
+  tss: number
+  ctl: number
+  atl: number
+  tsb: number
+}
+
+export interface IntensityWeek {
+  weekStart: string
+  totalHours: number
+  lowShare: number
+  moderateShare: number
+  highShare: number
+  verdict: 'ON_TARGET' | 'SLIGHTLY_HOT' | 'TOO_MUCH_INTENSITY' | 'GREY_ZONE' | 'NO_DATA'
+  message: string
+}
+
+export interface Fitness {
+  from: string
+  to: string
+  days: FitnessDay[]
+  weeks: IntensityWeek[]
+}
+
+export type GateState = 'OPEN' | 'CANDIDATE' | 'PASSED'
+
+export interface Gate {
+  key: string
+  title: string
+  state: GateState
+  evidence: string | null
+  activityIds: string[]
+  behindSchedule: boolean
+  targetFrom: string
+  targetTo: string
+}
+
+export interface Gates {
+  gates: Gate[]
+  goNoGo: {
+    goalKey: string
+    decideBy: string
+    requiredGates: string[]
+    decision: 'GO' | 'PENDING' | 'DEFER'
+    missing: string[]
+    message: string
+  }
+  condition: {
+    until: string
+    breaches: { weekStart: string; activityId: string | null; message: string }[]
+  }
+}
+
+export interface GateConfirmation {
+  gateKey: string
+  confirmedOn: string
+}
+
+export class NotLoggedInError extends Error {}
+
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message)
+  }
+}
+
+async function messageOf(response: Response): Promise<string | null> {
+  try {
+    const body = await response.json()
+    return typeof body?.message === 'string' ? body.message : null
+  } catch {
+    return null
+  }
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const response = await fetch(path, {
+    ...init,
+    credentials: 'same-origin',
+    headers: { Accept: 'application/json', ...(init.body ? { 'Content-Type': 'application/json' } : {}) },
+  })
+  if (response.status === 401) {
+    throw new NotLoggedInError((await messageOf(response)) ?? 'Not logged in.')
+  }
+  if (!response.ok) {
+    throw new ApiError((await messageOf(response)) ?? `The server answered ${response.status}.`, response.status)
+  }
+  if (response.status === 204) return undefined as T
+  return (await response.json()) as T
+}
+
+function query(params: Record<string, string | boolean | undefined>): string {
+  const entries = Object.entries(params).filter((entry): entry is [string, string | boolean] => entry[1] !== undefined)
+  return entries.length ? `?${new URLSearchParams(entries.map(([key, value]) => [key, String(value)]))}` : ''
+}
+
+export const api = {
+  getToday: (legsSore?: boolean) => request<Today>(`/api/today${query({ legsSore })}`),
+  getSeason: () => request<Season>('/api/season'),
+  getFitness: (from?: string, to?: string) => request<Fitness>(`/api/fitness${query({ from, to })}`),
+  getGates: () => request<Gates>('/api/gates'),
+  createGateConfirmation: (gateKey: string) =>
+    request<GateConfirmation>(`/api/gates/${encodeURIComponent(gateKey)}/confirmation`, { method: 'POST' }),
+  createSession: (password: string) =>
+    request<void>('/api/login', { method: 'POST', body: JSON.stringify({ password }) }),
+}

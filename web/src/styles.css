@@ -1,0 +1,599 @@
+@import '@fontsource/barlow/400.css';
+@import '@fontsource/barlow/500.css';
+@import '@fontsource/barlow/600.css';
+@import '@fontsource/barlow-condensed/600.css';
+@import '@fontsource/barlow-condensed/700.css';
+
+:root {
+  color-scheme: light;
+  --page: #e5e9e6;
+  --surface: #f6f8f6;
+  --ink: #1c2a30;
+  --ink-2: #4f5f67;
+  --hairline: #c6cfcb;
+  --focus: #2370cd;
+
+  /* Trail blazes: the white bands and the three verdict colours. */
+  --blaze-white: #ffffff;
+  --go: #2e7d46;
+  --easy: #e2b022;
+  --easy-ink: #1c2a30;
+  --rest: #c2353b;
+  --no-data: #7a868c;
+
+  /* Categorical (reference palette, validated): swim, bike, run, strength. */
+  --swim: #257de0;
+  --bike: #f47230;
+  --run: #00b894;
+  --strength: #f2a600;
+  /* Fitness lines. */
+  --ctl: #257de0;
+  --atl: #f47230;
+  /* Ordinal intensity ramp: easy, moderate, hard. */
+  --zone-low: #84b9f3;
+  --zone-moderate: #2370cd;
+  --zone-high: #0e3d7e;
+
+  --font-body: 'Barlow', system-ui, sans-serif;
+  --font-sign: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #10181c;
+    --surface: #182328;
+    --ink: #e4ebe8;
+    --ink-2: #9aa9ae;
+    --hairline: #2c3b41;
+    --focus: #6aabf1;
+    --blaze-white: #dfe5e2;
+    --go: #3a9a58;
+    --easy: #d9a722;
+    --rest: #d24a4f;
+    --no-data: #6c787d;
+    --swim: #338ced;
+    --bike: #e76624;
+    --run: #00a888;
+    --strength: #d28e05;
+    --ctl: #338ced;
+    --atl: #e76624;
+    --zone-low: #9dc8f7;
+    --zone-moderate: #338ced;
+    --zone-high: #1757ac;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.dashboard {
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: 1.5rem 2rem 4rem;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 2.5rem 2.5rem;
+  align-items: start;
+}
+
+.dashboard-header {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.area-today {
+  grid-column: span 4;
+}
+
+.area-fitness {
+  grid-column: span 8;
+}
+
+.area-season,
+.area-intensity,
+.area-gates {
+  grid-column: span 4;
+}
+
+/* Below a laptop width the columns stack; the layout is built for a desktop browser. */
+@media (max-width: 1000px) {
+  .dashboard {
+    padding: 1rem;
+  }
+
+  .dashboard > * {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A section heading hangs under a heavy rule, like a sign on a post. */
+.section-title {
+  border-top: 3px solid var(--ink);
+  padding-top: 0.5rem;
+  font-size: 1.35rem;
+  margin: 0;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  border-top: 3px solid var(--ink);
+  padding-top: 0.5rem;
+}
+
+.section-head .section-title {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.section-head .ranges {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-sign);
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 0;
+}
+
+h1 {
+  font-size: 2rem;
+}
+
+h2 {
+  font-size: 1.35rem;
+}
+
+h3 {
+  font-size: 1.1rem;
+}
+
+p {
+  margin: 0.4rem 0;
+}
+
+.muted {
+  color: var(--ink-2);
+}
+
+.small {
+  font-size: 0.88rem;
+}
+
+.panel {
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 1rem;
+}
+
+.stack > * + * {
+  margin-top: 0.75rem;
+}
+
+.button {
+  border: 2px solid var(--ink);
+  background: transparent;
+  border-radius: 999px;
+  padding: 0.45rem 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.button[aria-pressed='true'],
+.button.primary {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.status-line {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--rest);
+  background: var(--surface);
+  border-radius: 0 8px 8px 0;
+}
+
+/* Trail blaze: the verdict sign */
+.blaze {
+  display: grid;
+  grid-template-rows: 1fr 2.2fr 1fr;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--hairline);
+  min-height: 9.5rem;
+}
+
+.blaze-band {
+  background: var(--blaze-white);
+}
+
+.blaze-mark {
+  display: flex;
+  align-items: center;
+  padding: 0 1.1rem;
+  color: #ffffff;
+}
+
+.blaze-mark strong {
+  font-family: var(--font-sign);
+  font-weight: 700;
+  font-size: 3.4rem;
+  line-height: 1;
+}
+
+.blaze.go .blaze-mark {
+  background: var(--go);
+}
+
+.blaze.easy .blaze-mark {
+  background: var(--easy);
+  color: var(--easy-ink);
+}
+
+.blaze.rest .blaze-mark {
+  background: var(--rest);
+}
+
+.blaze.no-data .blaze-mark {
+  background: var(--no-data);
+}
+
+.blaze.small {
+  min-height: 3.2rem;
+  width: 4.6rem;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem 1rem;
+  margin: 0;
+}
+
+.figures dt {
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+
+.figures dd {
+  margin: 0;
+  font-family: var(--font-sign);
+  font-size: 1.6rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.choice {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.reasons {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.reasons li + li {
+  margin-top: 0.45rem;
+}
+
+/* Stacked bars (sport hours, intensity) */
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+}
+
+.bar.tall {
+  height: 18px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  font-size: 0.85rem;
+  color: var(--ink-2);
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.legend .key {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.legend .key.line {
+  height: 2px;
+  width: 14px;
+  border-radius: 1px;
+}
+
+/* Season */
+.week-row {
+  display: grid;
+  grid-template-columns: 4.4rem 1fr auto;
+  gap: 0.2rem 0.75rem;
+  align-items: baseline;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.week-row .bar {
+  grid-column: 2 / 4;
+}
+
+.week-row .events {
+  grid-column: 2 / 4;
+  font-size: 0.88rem;
+}
+
+.week-date {
+  font-family: var(--font-sign);
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.hours {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.tag {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.05rem 0.45rem;
+  border-radius: 4px;
+  border: 1px solid var(--hairline);
+  color: var(--ink-2);
+  margin-left: 0.35rem;
+  white-space: nowrap;
+}
+
+/* Gates: the ladder as a trail */
+.trail {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.trail > li {
+  position: relative;
+  padding: 0 0 1.1rem 2.2rem;
+}
+
+.trail > li::before {
+  content: '';
+  position: absolute;
+  left: 0.62rem;
+  top: 1.2rem;
+  bottom: 0;
+  border-left: 2px dashed var(--hairline);
+}
+
+.trail > li:last-child::before {
+  display: none;
+}
+
+.trail-marker {
+  position: absolute;
+  left: 0;
+  top: 0.15rem;
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--page);
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.trail-marker.candidate {
+  background: linear-gradient(90deg, var(--ink) 50%, var(--page) 50%);
+}
+
+.trail-marker.passed {
+  background: var(--ink);
+  color: var(--page);
+}
+
+.gate-head {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  align-items: baseline;
+}
+
+.link-button {
+  border: 0;
+  background: none;
+  padding: 0.5rem 0;
+  min-height: 44px;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.gate-key {
+  font-family: var(--font-sign);
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+
+/* Charts */
+.chart {
+  position: relative;
+  touch-action: pan-y;
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.chart .grid line {
+  stroke: var(--hairline);
+  stroke-width: 1;
+}
+
+.chart text {
+  fill: var(--ink-2);
+  font-size: 11px;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.tooltip {
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  padding: 0.35rem 0.55rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.tooltip .row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.tooltip strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.ranges {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+
+.ranges {
+  flex-wrap: nowrap;
+}
+
+.ranges .button {
+  min-height: 40px;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+details summary {
+  cursor: pointer;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+  margin-top: 0.6rem;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  text-align: right;
+  padding: 0.25rem 0.4rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+
+.login {
+  min-height: 90vh;
+  max-width: 22rem;
+  margin: 0 auto;
+  display: grid;
+  align-content: center;
+  gap: 1rem;
+}
+
+.login input {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border: 2px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--surface);
+  min-height: 48px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

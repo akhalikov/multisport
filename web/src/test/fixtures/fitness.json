@@ -1,0 +1,778 @@
+{
+ "from": "2026-09-02",
+ "to": "2026-12-02",
+ "days": [
+  {
+   "date": "2026-09-02",
+   "tss": 35.8,
+   "ctl": 39.9,
+   "atl": 43.7,
+   "tsb": -5.0
+  },
+  {
+   "date": "2026-09-03",
+   "tss": 55.3,
+   "ctl": 40.3,
+   "atl": 45.3,
+   "tsb": -3.8
+  },
+  {
+   "date": "2026-09-04",
+   "tss": 0,
+   "ctl": 39.3,
+   "atl": 38.9,
+   "tsb": -5.1
+  },
+  {
+   "date": "2026-09-05",
+   "tss": 92.7,
+   "ctl": 40.6,
+   "atl": 46.6,
+   "tsb": 0.4
+  },
+  {
+   "date": "2026-09-06",
+   "tss": 33.5,
+   "ctl": 40.4,
+   "atl": 44.7,
+   "tsb": -6.0
+  },
+  {
+   "date": "2026-09-07",
+   "tss": 163.4,
+   "ctl": 43.3,
+   "atl": 61.7,
+   "tsb": -4.3
+  },
+  {
+   "date": "2026-09-08",
+   "tss": 55.2,
+   "ctl": 43.6,
+   "atl": 60.7,
+   "tsb": -18.3
+  },
+  {
+   "date": "2026-09-09",
+   "tss": 29.4,
+   "ctl": 43.3,
+   "atl": 56.3,
+   "tsb": -17.1
+  },
+  {
+   "date": "2026-09-10",
+   "tss": 70.3,
+   "ctl": 43.9,
+   "atl": 58.3,
+   "tsb": -13.0
+  },
+  {
+   "date": "2026-09-11",
+   "tss": 0,
+   "ctl": 42.9,
+   "atl": 49.9,
+   "tsb": -14.3
+  },
+  {
+   "date": "2026-09-12",
+   "tss": 61.4,
+   "ctl": 43.3,
+   "atl": 51.6,
+   "tsb": -7.1
+  },
+  {
+   "date": "2026-09-13",
+   "tss": 43.2,
+   "ctl": 43.3,
+   "atl": 50.4,
+   "tsb": -8.3
+  },
+  {
+   "date": "2026-09-14",
+   "tss": 118.7,
+   "ctl": 45.1,
+   "atl": 60.1,
+   "tsb": -7.1
+  },
+  {
+   "date": "2026-09-15",
+   "tss": 45.3,
+   "ctl": 45.1,
+   "atl": 58.0,
+   "tsb": -15.0
+  },
+  {
+   "date": "2026-09-16",
+   "tss": 38.2,
+   "ctl": 45.0,
+   "atl": 55.2,
+   "tsb": -12.9
+  },
+  {
+   "date": "2026-09-17",
+   "tss": 83.7,
+   "ctl": 45.9,
+   "atl": 59.3,
+   "tsb": -10.2
+  },
+  {
+   "date": "2026-09-18",
+   "tss": 0,
+   "ctl": 44.8,
+   "atl": 50.8,
+   "tsb": -13.4
+  },
+  {
+   "date": "2026-09-19",
+   "tss": 65.8,
+   "ctl": 45.3,
+   "atl": 52.9,
+   "tsb": -6.0
+  },
+  {
+   "date": "2026-09-20",
+   "tss": 37.5,
+   "ctl": 45.1,
+   "atl": 50.7,
+   "tsb": -7.7
+  },
+  {
+   "date": "2026-09-21",
+   "tss": 172.2,
+   "ctl": 48.1,
+   "atl": 68.1,
+   "tsb": -5.6
+  },
+  {
+   "date": "2026-09-22",
+   "tss": 76.1,
+   "ctl": 48.8,
+   "atl": 69.2,
+   "tsb": -20.0
+  },
+  {
+   "date": "2026-09-23",
+   "tss": 41.9,
+   "ctl": 48.6,
+   "atl": 65.3,
+   "tsb": -20.4
+  },
+  {
+   "date": "2026-09-24",
+   "tss": 65.7,
+   "ctl": 49.0,
+   "atl": 65.4,
+   "tsb": -16.7
+  },
+  {
+   "date": "2026-09-25",
+   "tss": 0,
+   "ctl": 47.9,
+   "atl": 56.0,
+   "tsb": -16.3
+  },
+  {
+   "date": "2026-09-26",
+   "tss": 109.3,
+   "ctl": 49.3,
+   "atl": 63.6,
+   "tsb": -8.2
+  },
+  {
+   "date": "2026-09-27",
+   "tss": 32.8,
+   "ctl": 48.9,
+   "atl": 59.2,
+   "tsb": -14.3
+  },
+  {
+   "date": "2026-09-28",
+   "tss": 194.4,
+   "ctl": 52.4,
+   "atl": 78.5,
+   "tsb": -10.3
+  },
+  {
+   "date": "2026-09-29",
+   "tss": 52.4,
+   "ctl": 52.4,
+   "atl": 74.8,
+   "tsb": -26.2
+  },
+  {
+   "date": "2026-09-30",
+   "tss": 31.5,
+   "ctl": 51.9,
+   "atl": 68.6,
+   "tsb": -22.4
+  },
+  {
+   "date": "2026-10-01",
+   "tss": 53.9,
+   "ctl": 51.9,
+   "atl": 66.5,
+   "tsb": -16.7
+  },
+  {
+   "date": "2026-10-02",
+   "tss": 0,
+   "ctl": 50.7,
+   "atl": 57.0,
+   "tsb": -14.6
+  },
+  {
+   "date": "2026-10-03",
+   "tss": 75.2,
+   "ctl": 51.3,
+   "atl": 59.6,
+   "tsb": -6.3
+  },
+  {
+   "date": "2026-10-04",
+   "tss": 53.5,
+   "ctl": 51.3,
+   "atl": 58.7,
+   "tsb": -8.3
+  },
+  {
+   "date": "2026-10-05",
+   "tss": 129.3,
+   "ctl": 53.2,
+   "atl": 68.8,
+   "tsb": -7.4
+  },
+  {
+   "date": "2026-10-06",
+   "tss": 62.9,
+   "ctl": 53.4,
+   "atl": 68.0,
+   "tsb": -15.6
+  },
+  {
+   "date": "2026-10-07",
+   "tss": 43.3,
+   "ctl": 53.2,
+   "atl": 64.5,
+   "tsb": -14.5
+  },
+  {
+   "date": "2026-10-08",
+   "tss": 64.6,
+   "ctl": 53.5,
+   "atl": 64.5,
+   "tsb": -11.3
+  },
+  {
+   "date": "2026-10-09",
+   "tss": 0,
+   "ctl": 52.2,
+   "atl": 55.3,
+   "tsb": -11.0
+  },
+  {
+   "date": "2026-10-10",
+   "tss": 87.4,
+   "ctl": 53.0,
+   "atl": 59.9,
+   "tsb": -3.1
+  },
+  {
+   "date": "2026-10-11",
+   "tss": 33.2,
+   "ctl": 52.6,
+   "atl": 56.0,
+   "tsb": -6.8
+  },
+  {
+   "date": "2026-10-12",
+   "tss": 117.7,
+   "ctl": 54.1,
+   "atl": 64.9,
+   "tsb": -3.5
+  },
+  {
+   "date": "2026-10-13",
+   "tss": 49.4,
+   "ctl": 54.0,
+   "atl": 62.6,
+   "tsb": -10.7
+  },
+  {
+   "date": "2026-10-14",
+   "tss": 44.3,
+   "ctl": 53.8,
+   "atl": 60.0,
+   "tsb": -8.6
+  },
+  {
+   "date": "2026-10-15",
+   "tss": 67.0,
+   "ctl": 54.1,
+   "atl": 61.0,
+   "tsb": -6.3
+  },
+  {
+   "date": "2026-10-16",
+   "tss": 0,
+   "ctl": 52.8,
+   "atl": 52.3,
+   "tsb": -6.9
+  },
+  {
+   "date": "2026-10-17",
+   "tss": 75.5,
+   "ctl": 53.3,
+   "atl": 55.6,
+   "tsb": 0.5
+  },
+  {
+   "date": "2026-10-18",
+   "tss": 47.3,
+   "ctl": 53.2,
+   "atl": 54.4,
+   "tsb": -2.3
+  },
+  {
+   "date": "2026-10-19",
+   "tss": 155.5,
+   "ctl": 55.6,
+   "atl": 68.9,
+   "tsb": -1.2
+  },
+  {
+   "date": "2026-10-20",
+   "tss": 52.8,
+   "ctl": 55.6,
+   "atl": 66.6,
+   "tsb": -13.2
+  },
+  {
+   "date": "2026-10-21",
+   "tss": 47.1,
+   "ctl": 55.4,
+   "atl": 63.8,
+   "tsb": -11.0
+  },
+  {
+   "date": "2026-10-22",
+   "tss": 78.4,
+   "ctl": 55.9,
+   "atl": 65.9,
+   "tsb": -8.4
+  },
+  {
+   "date": "2026-10-23",
+   "tss": 0,
+   "ctl": 54.6,
+   "atl": 56.5,
+   "tsb": -10.0
+  },
+  {
+   "date": "2026-10-24",
+   "tss": 71.9,
+   "ctl": 55.0,
+   "atl": 58.7,
+   "tsb": -1.9
+  },
+  {
+   "date": "2026-10-25",
+   "tss": 47.0,
+   "ctl": 54.8,
+   "atl": 57.0,
+   "tsb": -3.7
+  },
+  {
+   "date": "2026-10-26",
+   "tss": 162.4,
+   "ctl": 57.4,
+   "atl": 72.1,
+   "tsb": -2.2
+  },
+  {
+   "date": "2026-10-27",
+   "tss": 73.5,
+   "ctl": 57.7,
+   "atl": 72.3,
+   "tsb": -14.7
+  },
+  {
+   "date": "2026-10-28",
+   "tss": 45.5,
+   "ctl": 57.5,
+   "atl": 68.4,
+   "tsb": -14.5
+  },
+  {
+   "date": "2026-10-29",
+   "tss": 61.1,
+   "ctl": 57.5,
+   "atl": 67.4,
+   "tsb": -11.0
+  },
+  {
+   "date": "2026-10-30",
+   "tss": 0,
+   "ctl": 56.2,
+   "atl": 57.8,
+   "tsb": -9.9
+  },
+  {
+   "date": "2026-10-31",
+   "tss": 109.5,
+   "ctl": 57.4,
+   "atl": 65.2,
+   "tsb": -1.6
+  },
+  {
+   "date": "2026-11-01",
+   "tss": 34.7,
+   "ctl": 56.9,
+   "atl": 60.8,
+   "tsb": -7.7
+  },
+  {
+   "date": "2026-11-02",
+   "tss": 152.1,
+   "ctl": 59.2,
+   "atl": 73.8,
+   "tsb": -3.9
+  },
+  {
+   "date": "2026-11-03",
+   "tss": 69.3,
+   "ctl": 59.4,
+   "atl": 73.2,
+   "tsb": -14.7
+  },
+  {
+   "date": "2026-11-04",
+   "tss": 31.6,
+   "ctl": 58.7,
+   "atl": 67.3,
+   "tsb": -13.8
+  },
+  {
+   "date": "2026-11-05",
+   "tss": 69.5,
+   "ctl": 59.0,
+   "atl": 67.6,
+   "tsb": -8.5
+  },
+  {
+   "date": "2026-11-06",
+   "tss": 0,
+   "ctl": 57.6,
+   "atl": 57.9,
+   "tsb": -8.6
+  },
+  {
+   "date": "2026-11-07",
+   "tss": 61.5,
+   "ctl": 57.7,
+   "atl": 58.4,
+   "tsb": -0.3
+  },
+  {
+   "date": "2026-11-08",
+   "tss": 49.5,
+   "ctl": 57.5,
+   "atl": 57.2,
+   "tsb": -0.7
+  },
+  {
+   "date": "2026-11-09",
+   "tss": 185.4,
+   "ctl": 60.5,
+   "atl": 75.5,
+   "tsb": 0.3
+  },
+  {
+   "date": "2026-11-10",
+   "tss": 62.6,
+   "ctl": 60.6,
+   "atl": 73.6,
+   "tsb": -14.9
+  },
+  {
+   "date": "2026-11-11",
+   "tss": 49.0,
+   "ctl": 60.3,
+   "atl": 70.1,
+   "tsb": -13.1
+  },
+  {
+   "date": "2026-11-12",
+   "tss": 62.2,
+   "ctl": 60.4,
+   "atl": 69.0,
+   "tsb": -9.8
+  },
+  {
+   "date": "2026-11-13",
+   "tss": 0,
+   "ctl": 58.9,
+   "atl": 59.1,
+   "tsb": -8.6
+  },
+  {
+   "date": "2026-11-14",
+   "tss": 95.0,
+   "ctl": 59.8,
+   "atl": 64.3,
+   "tsb": -0.2
+  },
+  {
+   "date": "2026-11-15",
+   "tss": 47.5,
+   "ctl": 59.5,
+   "atl": 61.9,
+   "tsb": -4.5
+  },
+  {
+   "date": "2026-11-16",
+   "tss": 167.7,
+   "ctl": 62.1,
+   "atl": 77.0,
+   "tsb": -2.4
+  },
+  {
+   "date": "2026-11-17",
+   "tss": 58.4,
+   "ctl": 62.0,
+   "atl": 74.3,
+   "tsb": -14.9
+  },
+  {
+   "date": "2026-11-18",
+   "tss": 48.2,
+   "ctl": 61.6,
+   "atl": 70.6,
+   "tsb": -12.4
+  },
+  {
+   "date": "2026-11-19",
+   "tss": 88.7,
+   "ctl": 62.3,
+   "atl": 73.2,
+   "tsb": -8.9
+  },
+  {
+   "date": "2026-11-20",
+   "tss": 0,
+   "ctl": 60.8,
+   "atl": 62.7,
+   "tsb": -10.9
+  },
+  {
+   "date": "2026-11-21",
+   "tss": 83.7,
+   "ctl": 61.4,
+   "atl": 65.7,
+   "tsb": -1.9
+  },
+  {
+   "date": "2026-11-22",
+   "tss": 49.4,
+   "ctl": 61.1,
+   "atl": 63.4,
+   "tsb": -4.4
+  },
+  {
+   "date": "2026-11-23",
+   "tss": 117.8,
+   "ctl": 62.4,
+   "atl": 71.2,
+   "tsb": -2.3
+  },
+  {
+   "date": "2026-11-24",
+   "tss": 67.3,
+   "ctl": 62.5,
+   "atl": 70.6,
+   "tsb": -8.7
+  },
+  {
+   "date": "2026-11-25",
+   "tss": 43.5,
+   "ctl": 62.1,
+   "atl": 66.7,
+   "tsb": -8.1
+  },
+  {
+   "date": "2026-11-26",
+   "tss": 90.7,
+   "ctl": 62.8,
+   "atl": 70.2,
+   "tsb": -4.7
+  },
+  {
+   "date": "2026-11-27",
+   "tss": 0,
+   "ctl": 61.3,
+   "atl": 60.1,
+   "tsb": -7.4
+  },
+  {
+   "date": "2026-11-28",
+   "tss": 101.4,
+   "ctl": 62.2,
+   "atl": 66.0,
+   "tsb": 1.1
+  },
+  {
+   "date": "2026-11-29",
+   "tss": 39.2,
+   "ctl": 61.7,
+   "atl": 62.2,
+   "tsb": -3.8
+  },
+  {
+   "date": "2026-11-30",
+   "tss": 149.0,
+   "ctl": 63.8,
+   "atl": 74.6,
+   "tsb": -0.5
+  },
+  {
+   "date": "2026-12-01",
+   "tss": 66.1,
+   "ctl": 63.8,
+   "atl": 73.4,
+   "tsb": -10.8
+  },
+  {
+   "date": "2026-12-02",
+   "tss": 28.5,
+   "ctl": 63.0,
+   "atl": 67.0,
+   "tsb": -9.6
+  }
+ ],
+ "weeks": [
+  {
+   "weekStart": "2026-08-31",
+   "totalHours": 10.5,
+   "lowShare": 0.67,
+   "moderateShare": 0.05,
+   "highShare": 0.29,
+   "verdict": "TOO_MUCH_INTENSITY",
+   "message": "Only 67% easy. Too much intensity for a base you want to last."
+  },
+  {
+   "weekStart": "2026-09-07",
+   "totalHours": 8.0,
+   "lowShare": 0.71,
+   "moderateShare": 0.08,
+   "highShare": 0.21,
+   "verdict": "SLIGHTLY_HOT",
+   "message": "71% easy. A bit below 80% — check that easy days stay in Z1–Z2."
+  },
+  {
+   "weekStart": "2026-09-14",
+   "totalHours": 6.0,
+   "lowShare": 0.7,
+   "moderateShare": 0.19,
+   "highShare": 0.11,
+   "verdict": "SLIGHTLY_HOT",
+   "message": "70% easy. A bit below 80% — check that easy days stay in Z1–Z2."
+  },
+  {
+   "weekStart": "2026-09-21",
+   "totalHours": 7.4,
+   "lowShare": 0.83,
+   "moderateShare": 0.11,
+   "highShare": 0.06,
+   "verdict": "ON_TARGET",
+   "message": "83% easy / 6% hard. On target."
+  },
+  {
+   "weekStart": "2026-09-28",
+   "totalHours": 6.7,
+   "lowShare": 0.84,
+   "moderateShare": 0.13,
+   "highShare": 0.03,
+   "verdict": "ON_TARGET",
+   "message": "84% easy / 3% hard. On target."
+  },
+  {
+   "weekStart": "2026-10-05",
+   "totalHours": 5.8,
+   "lowShare": 0.87,
+   "moderateShare": 0.1,
+   "highShare": 0.03,
+   "verdict": "ON_TARGET",
+   "message": "87% easy / 3% hard. On target."
+  },
+  {
+   "weekStart": "2026-10-12",
+   "totalHours": 7.6,
+   "lowShare": 0.76,
+   "moderateShare": 0.21,
+   "highShare": 0.03,
+   "verdict": "GREY_ZONE",
+   "message": "21% of the time in Z3. That is the grey zone: tiring, but not productive. Make easy sessions easier."
+  },
+  {
+   "weekStart": "2026-10-19",
+   "totalHours": 8.3,
+   "lowShare": 0.69,
+   "moderateShare": 0.15,
+   "highShare": 0.16,
+   "verdict": "TOO_MUCH_INTENSITY",
+   "message": "Only 69% easy. Too much intensity for a base you want to last."
+  },
+  {
+   "weekStart": "2026-10-26",
+   "totalHours": 9.2,
+   "lowShare": 0.8,
+   "moderateShare": 0.17,
+   "highShare": 0.03,
+   "verdict": "ON_TARGET",
+   "message": "80% easy / 3% hard. On target."
+  },
+  {
+   "weekStart": "2026-11-02",
+   "totalHours": 10.9,
+   "lowShare": 0.78,
+   "moderateShare": 0.19,
+   "highShare": 0.03,
+   "verdict": "SLIGHTLY_HOT",
+   "message": "78% easy. A bit below 80% — check that easy days stay in Z1–Z2."
+  },
+  {
+   "weekStart": "2026-11-09",
+   "totalHours": 9.1,
+   "lowShare": 0.72,
+   "moderateShare": 0.18,
+   "highShare": 0.1,
+   "verdict": "SLIGHTLY_HOT",
+   "message": "72% easy. A bit below 80% — check that easy days stay in Z1–Z2."
+  },
+  {
+   "weekStart": "2026-11-16",
+   "totalHours": 7.3,
+   "lowShare": 0.81,
+   "moderateShare": 0.09,
+   "highShare": 0.09,
+   "verdict": "ON_TARGET",
+   "message": "81% easy / 9% hard. On target."
+  },
+  {
+   "weekStart": "2026-11-23",
+   "totalHours": 6.4,
+   "lowShare": 0.84,
+   "moderateShare": 0.13,
+   "highShare": 0.03,
+   "verdict": "ON_TARGET",
+   "message": "84% easy / 3% hard. On target."
+  },
+  {
+   "weekStart": "2026-11-30",
+   "totalHours": 5.5,
+   "lowShare": 0.71,
+   "moderateShare": 0.14,
+   "highShare": 0.15,
+   "verdict": "SLIGHTLY_HOT",
+   "message": "71% easy. A bit below 80% — check that easy days stay in Z1–Z2."
+  }
+ ]
+}

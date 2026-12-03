@@ -1,0 +1,11 @@
+# Only backend/ and web/ go into the image; never secrets or local builds.
+*
+!Dockerfile
+!backend/
+!web/
+**/.env
+**/*.env
+**/build/
+**/.gradle/
+**/node_modules/
+**/dist/

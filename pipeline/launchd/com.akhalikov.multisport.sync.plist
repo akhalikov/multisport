@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Daily Garmin sync into Railway Postgres (ADR 0012). Install: see pipeline/README.md. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.akhalikov.multisport.sync</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/Users/artur/work-personal/akhalikov/multisport/pipeline/sync.sh</string>
+    <string>3</string>
+  </array>
+  <!-- Morning: last night's HRV and sleep for today's call. Evening: the day's workouts. -->
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict>
+      <key>Hour</key><integer>7</integer>
+      <key>Minute</key><integer>30</integer>
+    </dict>
+    <dict>
+      <key>Hour</key><integer>21</integer>
+      <key>Minute</key><integer>30</integer>
+    </dict>
+  </array>
+  <key>StandardOutPath</key>
+  <string>/Users/artur/Library/Logs/multisport-sync.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/artur/Library/Logs/multisport-sync.log</string>
+</dict>
+</plist>
