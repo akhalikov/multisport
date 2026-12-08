@@ -10,8 +10,7 @@ but the context, the options weighed, and the trade-offs accepted.
   athletic and gear decisions stay in the private knowledge base.
 - Every new **code/infra feature** is built in its own **git worktree** (branch
   isolated from `main`); when it's implemented, an ADR is written and committed on
-  that branch so it lands in the PR. Docs-only changes commit straight to `main`
-  and need no ADR.
+  that branch so it lands in the PR. Docs-only changes need no ADR.
 - Files are named `NNNN-short-kebab-title.md`, numbered sequentially. Start new
   ADRs from [0000-template.md](0000-template.md).
 - Format (lightweight [MADR](https://adr.github.io/madr/)): **Status · Context ·
