@@ -83,8 +83,10 @@ First deploy, by hand, once:
    `railway connect Postgres`, then `CREATE DATABASE multisport;`.
 3. App service → Variables:
    - `APP_PASSWORD` — `openssl rand -hex 24`, kept in the password manager;
-   - `PGHOST=${{Postgres.PGHOST}}`, `PGPORT=${{Postgres.PGPORT}}`, `PGUSER=${{Postgres.PGUSER}}`,
-     `PGPASSWORD=${{Postgres.PGPASSWORD}}`, `PGDATABASE=multisport`.
+   - `PGHOST=${{Postgres.RAILWAY_PRIVATE_DOMAIN}}`, `PGPORT=5432`,
+     `PGUSER=${{Postgres.POSTGRES_USER}}`, `PGPASSWORD=${{Postgres.POSTGRES_PASSWORD}}`,
+     `PGDATABASE=multisport`. Don't reference the template's own `PG*` variables
+     (`${{Postgres.PGHOST}}` and the rest): from another service they come out empty.
 4. App service → Settings → Networking → **Generate domain**.
 5. After the first deploy (Flyway has created the tables): insert the athlete row — the SQL is in
    the private docs (`docs/athlete-setup.md`).
