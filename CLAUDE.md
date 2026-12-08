@@ -40,10 +40,13 @@ Per-folder rules: [backend/CLAUDE.md](backend/CLAUDE.md), [web/CLAUDE.md](web/CL
   plus `daily_recovery`, and tags gear.
 - **Links:** relative links throughout.
 
-## Commits
+## Commits and pull requests
 
-**Claude does not commit.** Claude edits files and leaves them uncommitted; Artur reviews and
-commits himself.
-
-Style: one concise **imperative-mood** line per logical change, sentence case, **no type prefixes**
-(no `feat:`/`fix:`), no body. Name specifics and rationale.
+- **One task, one branch, one PR.** Claude works on its own branch off `main`. It commits there,
+  pushes the branch and opens a PR. This holds for docs-only changes too.
+- **Only Artur merges.** Claude never merges its own PR, never pushes to `main` and never
+  force-pushes.
+- **Commit messages:** one concise **imperative-mood** line per logical change, sentence case,
+  **no type prefixes** (no `feat:`/`fix:`), no body. Name specifics and rationale.
+- **PR titles** use the same style as commit messages.
+- **No AI attribution:** no `Co-Authored-By` trailer in commits, no "Generated with" footer in PRs.
