@@ -1,7 +1,7 @@
 # Backend — engineering rules
 
 These rules apply to code in `backend/`. The repo-level `CLAUDE.md` (knowledge base, ADRs,
-"Claude does not commit", plain English) still applies.
+commits and PRs, plain English) still applies.
 
 ## General
 
