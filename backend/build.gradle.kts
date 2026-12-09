@@ -29,6 +29,8 @@ dependencies {
 
     // REST with Jackson JSON (JAX-RS annotations — familiar from Java EE / MicroProfile)
     implementation("io.quarkus:quarkus-rest-jackson")
+    // Kotlin defaults and nullability for JSON bodies (planned sessions may leave optional fields out)
+    implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
 
     // Postgres + Flyway migrations
     implementation("io.quarkus:quarkus-jdbc-postgresql")
