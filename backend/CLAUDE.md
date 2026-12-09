@@ -67,9 +67,9 @@ Every change ships live, exercised code — no scaffolding ahead of its use. No 
 
 ### Comments
 
-- **No comments that restate the code** — clear naming documents it. No "what" explanations, no equation breakdowns, no task or PR cross-references.
-- A non-obvious **WHY** — hidden constraint, subtle invariant, workaround for a specific bug — may take one short line.
-- Tests carry `// given` / `// when` / `// then` markers and nothing more.
+- **No comments in production code or tests** — clear naming documents the code. No header comments, no KDoc/Javadoc on internal classes, no equation breakdowns, no "what" explanations, no task or PR cross-references.
+- Tests carry the mandated `// given` / `// when` / `// then` markers and nothing more (`// given: 1000 EUR goods, 200 EUR flat` → just `// given`).
+- A non-obvious **WHY** - hidden constraint, subtle invariant, workaround for a specific bug — may take one short line at most.
 
 ### Naming
 
