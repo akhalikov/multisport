@@ -8,10 +8,13 @@ import { FitnessCharts, IntensityWeeks } from '../panels/FitnessPanels'
 import { GatesPanel } from '../panels/GatesPanel'
 import { SeasonPanel } from '../panels/SeasonPanel'
 import { TodayPanel } from '../panels/TodayPanel'
+import { WeekPanel } from '../panels/WeekPanel'
+import { mondayOf, toIsoDate } from '../format'
 import fitness from './fixtures/fitness.json'
 import gates from './fixtures/gates.json'
 import season from './fixtures/season.json'
 import today from './fixtures/today.json'
+import week from './fixtures/week.json'
 import { json, mockFetch } from './mockFetch'
 
 const dashboardRoutes = {
@@ -19,6 +22,7 @@ const dashboardRoutes = {
   'GET /api/season': () => json(200, season),
   'GET /api/fitness': () => json(200, fitness),
   'GET /api/gates': () => json(200, gates),
+  [`GET /api/weeks/${mondayOf(toIsoDate(new Date()))}/sessions`]: () => json(200, week),
 }
 
 describe('api', () => {
@@ -102,6 +106,64 @@ describe('Season', () => {
     expect(document.querySelectorAll('.week-row')).toHaveLength(12)
     await userEvent.click(screen.getByRole('button', { name: `Show all ${season.weeks.length - 1} weeks` }))
     expect(document.querySelectorAll('.week-row')).toHaveLength(season.weeks.length - 1)
+  })
+})
+
+describe('This week', () => {
+  it('shows each session under its day, today marked and the warnings', async () => {
+    // given
+    mockFetch({ 'GET /api/weeks/2026-12-07/sessions': () => json(200, week) })
+
+    // when
+    render(<WeekPanel today="2026-12-09" />)
+
+    // then
+    const tuesday = await screen.findByRole('listitem', { name: 'Tue 8 Dec' })
+    expect(tuesday).toHaveTextContent('Ride 1 h 15quality')
+    expect(tuesday).toHaveTextContent('Sweet spot 3 × 12 min')
+    expect(tuesday).toHaveClass('past')
+    expect(screen.getByRole('listitem', { name: 'Wed 9 Dec' })).toHaveTextContent('TodaySwim 45 min')
+    expect(screen.getByRole('listitem', { name: 'Sun 13 Dec' })).toHaveTextContent('Rest')
+    expect(screen.getByText('Load week · 3.6 h planned of 10.5 h')).toBeInTheDocument()
+    expect(screen.getByText('No long ride (or brick) this week.')).toBeInTheDocument()
+  })
+
+  it('asks for the week of the Monday before today', async () => {
+    // given
+    const fetchMock = mockFetch({ 'GET /api/weeks/2026-12-07/sessions': () => json(200, week) })
+
+    // when
+    render(<WeekPanel today="2026-12-13" />)
+
+    // then
+    await screen.findByText('Load week · 3.6 h planned of 10.5 h')
+    expect(fetchMock.mock.calls.map((call) => call[0])).toEqual(['/api/weeks/2026-12-07/sessions'])
+  })
+
+  it('says when the coach has not written the week yet', async () => {
+    // given
+    mockFetch({
+      'GET /api/weeks/2026-12-14/sessions': () =>
+        json(200, { ...week, weekStart: '2026-12-14', plannedHours: { swim: 0, bike: 0, run: 0, strength: 0, total: 0 }, sessions: [], findings: [] }),
+    })
+
+    // when
+    render(<WeekPanel today="2026-12-14" />)
+
+    // then
+    expect(await screen.findByText('No plan for this week yet. The coach writes it.')).toBeInTheDocument()
+  })
+
+  it('offers a retry when the week cannot be loaded', async () => {
+    // given
+    mockFetch({ 'GET /api/weeks/2026-12-07/sessions': () => json(500) })
+
+    // when
+    render(<WeekPanel today="2026-12-09" />)
+
+    // then
+    expect(await screen.findByRole('alert')).toHaveTextContent('The server answered 500.')
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
   })
 })
 
@@ -195,7 +257,7 @@ describe('Gates', () => {
 })
 
 describe('Dashboard', () => {
-  it('shows all five sections on one page', async () => {
+  it('shows all six sections on one page', async () => {
     // given
     mockFetch(dashboardRoutes)
 
@@ -208,6 +270,7 @@ describe('Dashboard', () => {
     expect(await screen.findByRole('img', { name: /Fitness and fatigue/ })).toBeInTheDocument()
     expect(await screen.findByText('Go / no-go: Not decided yet')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Easy vs hard, by week' })).toBeInTheDocument()
+    expect(await screen.findByText('No long ride (or brick) this week.')).toBeInTheDocument()
   })
 
   it('asks for the chosen fitness range', async () => {
@@ -273,6 +336,7 @@ describe('Dashboard', () => {
       'GET /api/season': () => json(401, { message: 'Not logged in.' }),
       'GET /api/fitness': () => json(401, { message: 'Not logged in.' }),
       'GET /api/gates': () => json(401, { message: 'Not logged in.' }),
+      [`GET /api/weeks/${mondayOf(toIsoDate(new Date()))}/sessions`]: () => json(401, { message: 'Not logged in.' }),
       'POST /api/login': () => json(401, { message: 'Wrong password.' }),
     })
     render(<App />)
