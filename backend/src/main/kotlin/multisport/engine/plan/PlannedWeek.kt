@@ -5,7 +5,6 @@ import multisport.engine.goals.ArturGoalStack
 import multisport.engine.roundedTo
 import java.time.LocalDate
 
-/** A week of planned sessions, its week in the season plan (null outside the season) and its broken rules. */
 data class PlannedWeek(
     val weekStart: LocalDate,
     val seasonWeek: PlanWeek?,
@@ -27,7 +26,6 @@ data class PlannedWeek(
         }
 
     companion object {
-        /** [sessionsDayBefore]: the Sunday before is checked too, so a Sunday leg lift counts against Monday. */
         fun of(weekStart: LocalDate, sessions: List<PlannedSession>, sessionsDayBefore: List<PlannedSession>): PlannedWeek {
             val seasonWeek = ArturSeason.week(weekStart)
             val findings = WeekValidator.validate(

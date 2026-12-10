@@ -598,7 +598,6 @@ td:first-child {
   white-space: nowrap;
 }
 
-/* This week: seven day columns */
 .area-week {
   grid-column: 1 / -1;
 }

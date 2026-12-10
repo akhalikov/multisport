@@ -1,4 +1,4 @@
-// Shapes from ADR 0009 (the engine API), ADR 0010 (login) and ADR 0015 (planned sessions).
+// Shapes from ADR 0009 (the engine API) and ADR 0010 (login).
 
 export type Verdict = 'GO' | 'EASY' | 'REST' | 'INSUFFICIENT_DATA'
 

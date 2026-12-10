@@ -25,7 +25,6 @@ class CreateWeekSessionsActionTest {
     private val athlete = Athlete(athleteId = 1, thresholds = Thresholds())
     private val athleteRepository = mock(AthleteRepository::class.java)
     private val plannedSessionRepository = mock(PlannedSessionRepository::class.java)
-    // Wednesday 2026-12-02 in Warsaw
     private val clock = Clock.fixed(Instant.parse("2026-12-02T09:00:00Z"), ZoneId.of("Europe/Warsaw"))
     private val action = CreateWeekSessionsAction(athleteRepository, plannedSessionRepository, clock)
     private val nextMonday = LocalDate.of(2026, 12, 7)

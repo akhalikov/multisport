@@ -6,13 +6,9 @@ enum class StepType { WARMUP, INTERVAL, RECOVERY, REST, COOLDOWN, REPEAT }
 
 enum class TargetType { NONE, HR_ZONE, POWER_ZONE, PACE_ZONE }
 
-/** A zone, never watts or bpm: the watch maps a zone to the athlete's own numbers. */
+// A zone, never watts or bpm: no personal threshold enters the plan, and the watch maps zones itself.
 data class StepTarget(val type: TargetType, val zone: Int? = null)
 
-/**
- * One step of a structured workout, in the shape of a Garmin workout step.
- * A step ends after [durationS] or [distanceM]; a REPEAT runs its [steps] [count] times.
- */
 data class WorkoutStep(
     val type: StepType,
     val durationS: Int? = null,
@@ -20,7 +16,6 @@ data class WorkoutStep(
     val target: StepTarget? = null,
     val count: Int? = null,
     val steps: List<WorkoutStep> = emptyList(),
-    /** Only inside a BRICK, to mark the run part. */
     val sport: Sport? = null,
     val note: String? = null,
 ) {
