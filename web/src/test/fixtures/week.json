@@ -1,0 +1,17 @@
+{
+  "weekStart": "2026-12-07",
+  "weekType": "LOAD",
+  "targetHours": 10.5,
+  "sportHours": { "swim": 1.5, "bike": 6.2, "run": 1.5, "strength": 1.3, "total": 10.5 },
+  "plannedHours": { "swim": 0.8, "bike": 1.3, "run": 0.7, "strength": 0.8, "total": 3.6 },
+  "sessions": [
+    { "date": "2026-12-07", "kind": "REST", "sport": null, "hard": false, "durationS": 0, "runDistanceM": null, "qualityRun": false, "title": null, "description": null, "steps": [] },
+    { "date": "2026-12-08", "kind": "QUALITY_RIDE", "sport": "CYCLING", "hard": true, "durationS": 4500, "runDistanceM": null, "qualityRun": false, "title": "Sweet spot 3 × 12 min", "description": "The key ride of the week.", "steps": [] },
+    { "date": "2026-12-09", "kind": "SWIM_TECHNIQUE", "sport": "SWIMMING", "hard": false, "durationS": 2700, "runDistanceM": null, "qualityRun": false, "title": "Drills", "description": null, "steps": [] },
+    { "date": "2026-12-10", "kind": "EASY_RUN", "sport": "RUNNING", "hard": false, "durationS": 2400, "runDistanceM": 6000, "qualityRun": false, "title": null, "description": null, "steps": [] },
+    { "date": "2026-12-11", "kind": "STRENGTH_LEGS", "sport": "STRENGTH", "hard": false, "durationS": 2700, "runDistanceM": null, "qualityRun": false, "title": "Strength A", "description": null, "steps": [] }
+  ],
+  "findings": [
+    { "severity": "WARNING", "rule": "key-long-ride", "date": "2026-12-07", "message": "No long ride (or brick) this week." }
+  ]
+}

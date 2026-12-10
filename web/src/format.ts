@@ -45,3 +45,19 @@ export function toIsoDate(date: Date): string {
   const day = String(date.getDate()).padStart(2, '0')
   return `${date.getFullYear()}-${month}-${day}`
 }
+
+export function mondayOf(isoDate: string): string {
+  const daysSinceMonday = (parseDate(isoDate).getDay() + 6) % 7
+  return addDays(isoDate, -daysSinceMonday)
+}
+
+export function formatWeekday(isoDate: string): string {
+  return parseDate(isoDate).toLocaleDateString('en-GB', { weekday: 'short' })
+}
+
+export function formatDuration(seconds: number): string {
+  const minutes = Math.round(seconds / 60)
+  if (minutes < 60) return `${minutes} min`
+  const rest = minutes % 60
+  return rest === 0 ? `${minutes / 60} h` : `${Math.floor(minutes / 60)} h ${rest}`
+}

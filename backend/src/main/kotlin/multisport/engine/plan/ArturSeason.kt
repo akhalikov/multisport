@@ -24,4 +24,7 @@ object ArturSeason {
     }
 
     fun plan(from: LocalDate): SeasonPlan = SeasonPlanner.plan(ArturGoalStack.stack, blocks(), from)
+
+    // The ramp and the recovery weeks count from block A1, so plan from there.
+    fun week(weekStart: LocalDate): PlanWeek? = plan(blocks().first().from).weeks.find { it.weekStart == weekStart }
 }

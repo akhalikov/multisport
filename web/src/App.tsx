@@ -7,6 +7,7 @@ import { FitnessCharts, IntensityWeeks, RangeButtons } from './panels/FitnessPan
 import { GatesPanel } from './panels/GatesPanel'
 import { SeasonPanel } from './panels/SeasonPanel'
 import { TodayPanel } from './panels/TodayPanel'
+import { WeekPanel } from './panels/WeekPanel'
 import { NotLoggedInContext, useLoad } from './useLoad'
 
 export function App() {
@@ -63,6 +64,10 @@ function Dashboard() {
           </div>
         )}
       </section>
+
+      <div className="area-week">
+        <WeekPanel today={today} />
+      </div>
 
       <div className="area-season">
         <SeasonPanel />
