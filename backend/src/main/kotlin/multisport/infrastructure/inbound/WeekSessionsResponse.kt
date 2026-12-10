@@ -28,5 +28,4 @@ data class PlannedSessionResponse(
 
 data class WeekFindingResponse(val severity: String, val rule: String, val date: LocalDate?, val message: String)
 
-/** 409: the week breaks a rule. [findings] lists every finding, warnings too, so the coach can fix the week. */
 data class WeekBreaksRulesResponse(val message: String, val findings: List<WeekFindingResponse>)

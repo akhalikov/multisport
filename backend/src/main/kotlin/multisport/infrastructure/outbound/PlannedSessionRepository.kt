@@ -24,7 +24,6 @@ class PlannedSessionRepository(private val dsl: DSLContext, private val objectMa
             .fetch()
             .map(::toPlannedSession)
 
-    /** Replaces every session from [weekStart] to the Sunday after it with [sessions]. */
     fun updateWeek(athleteId: Short, weekStart: LocalDate, sessions: List<PlannedSession>) {
         dsl.deleteFrom(PLANNED_SESSIONS)
             .where(PLANNED_SESSIONS.ATHLETE_ID.eq(athleteId))

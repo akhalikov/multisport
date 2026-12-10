@@ -5,7 +5,6 @@ import multisport.engine.goals.PhaseAConstraints
 import java.time.LocalDate
 
 enum class SessionKind(
-    /** The sport this kind fixes; null where any sport fits (a benchmark) or none (rest). */
     val sport: Sport?,
     val isRun: Boolean = false,
     val isSwim: Boolean = false,
@@ -39,7 +38,6 @@ data class PlannedSession(
     /** For a BRICK: the run part is strides, tempo or threshold, not easy. */
     val qualityRun: Boolean = false,
     val sport: Sport? = kind.sport,
-    /** The coach's note: why this session, what it should feel like. */
     val description: String? = null,
     val steps: List<WorkoutStep> = emptyList(),
 ) {
@@ -60,7 +58,6 @@ data class PlannedSession(
 
     val name: String get() = title ?: kind.name.lowercase().replace('_', ' ')
 
-    /** What makes this session impossible to store or to send to a watch. Empty when it is fine. */
     fun shapeProblems(): List<String> = buildList {
         when {
             kind == SessionKind.REST && sport != null -> add("$date: a rest day has no sport.")

@@ -17,7 +17,7 @@ class InvalidPasswordException : UseCaseException("Wrong password.")
 
 class InvalidWeekException(message: String) : UseCaseException(message)
 
-/** A week that breaks a rule of WeekValidator. Not a [UseCaseException]: its answer carries the findings. */
+// Not a UseCaseException: its answer carries the findings, not only a message.
 class WeekBreaksRulesException(val findings: List<Finding>) : RuntimeException(message(findings)) {
     private companion object {
         fun message(findings: List<Finding>): String {
