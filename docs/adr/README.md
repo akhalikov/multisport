@@ -41,3 +41,4 @@ before this convention existed — the greenfield build and the shipped pipeline
 | [0012](0012-deploy-one-docker-image-to-railway.md) | Deploy one Docker image to Railway, built with a throwaway Postgres for jOOQ | 2026-12-03 | Proposed |
 | [0013](0013-retire-the-home-server-stack-and-grafana.md) | Retire the home-server stack: Grafana, the v1 Postgres, `db/` and `infra/` | 2026-12-03 | Proposed |
 | [0014](0014-split-the-code-into-a-public-repo.md) | Split the code into a public repo; keep the knowledge base private | 2026-12-03 | Proposed |
+| [0015](0015-store-planned-sessions-and-check-each-week.md) | Store planned sessions a week at a time, and refuse a week that breaks the rules | 2026-12-09 | Proposed |

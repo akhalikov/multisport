@@ -1,5 +1,6 @@
 package multisport.engine.plan
 
+import multisport.engine.Sport
 import multisport.engine.goals.ArturGoalStack
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
@@ -129,16 +130,16 @@ class WeekValidatorTest {
     private fun day(offset: Long) = monday.plusDays(offset)
 
     private val winterTemplate = listOf(
-        PlannedSession(day(-1), SessionKind.STRENGTH_LEGS, 40, label = "Strength A (previous Sunday)"),
-        PlannedSession(day(0), SessionKind.EASY_RIDE, 55, label = "optional easy ride"),
-        PlannedSession(day(0), SessionKind.SWIM_TECHNIQUE, 45, label = "swim course"),
-        PlannedSession(day(1), SessionKind.QUALITY_RIDE, 75, label = "Builder Day 4"),
-        PlannedSession(day(2), SessionKind.EASY_RUN, 45, runKm = 8.0, label = "easy run"),
-        PlannedSession(day(2), SessionKind.SWIM_TECHNIQUE, 45, label = "swim course"),
-        PlannedSession(day(3), SessionKind.STRENGTH_LEGS, 40, label = "Strength B"),
+        PlannedSession(day(-1), SessionKind.STRENGTH_LEGS, 40 * 60, title = "Strength A (previous Sunday)"),
+        PlannedSession(day(0), SessionKind.EASY_RIDE, 55 * 60, title = "optional easy ride"),
+        PlannedSession(day(0), SessionKind.SWIM_TECHNIQUE, 45 * 60, title = "swim course"),
+        PlannedSession(day(1), SessionKind.QUALITY_RIDE, 75 * 60, title = "Builder Day 4"),
+        PlannedSession(day(2), SessionKind.EASY_RUN, 45 * 60, runDistanceM = 8000, title = "easy run"),
+        PlannedSession(day(2), SessionKind.SWIM_TECHNIQUE, 45 * 60, title = "swim course"),
+        PlannedSession(day(3), SessionKind.STRENGTH_LEGS, 40 * 60, title = "Strength B"),
         PlannedSession(day(4), SessionKind.REST, 0),
-        PlannedSession(day(5), SessionKind.BRICK, 150, runKm = 8.0, label = "Builder Day 2 + tempo brick run", qualityRun = true),
-        PlannedSession(day(6), SessionKind.STRENGTH_LEGS, 40, label = "Strength A"),
+        PlannedSession(day(5), SessionKind.BRICK, 150 * 60, runDistanceM = 8000, title = "Builder Day 2 + tempo brick run", qualityRun = true),
+        PlannedSession(day(6), SessionKind.STRENGTH_LEGS, 40 * 60, title = "Strength A"),
     )
 
     @Test
@@ -154,8 +155,8 @@ class WeekValidatorTest {
     fun `the Oct 7-8 mistake is caught - heavy deadlifts then a tempo ride`() {
         // given
         val sessions = listOf(
-            PlannedSession(LocalDate.of(2026, 10, 7), SessionKind.STRENGTH_LEGS, 40, label = "Strength B"),
-            PlannedSession(LocalDate.of(2026, 10, 8), SessionKind.QUALITY_RIDE, 70, label = "2×15 tempo"),
+            PlannedSession(LocalDate.of(2026, 10, 7), SessionKind.STRENGTH_LEGS, 40 * 60, title = "Strength B"),
+            PlannedSession(LocalDate.of(2026, 10, 8), SessionKind.QUALITY_RIDE, 70 * 60, title = "2×15 tempo"),
             PlannedSession(LocalDate.of(2026, 10, 9), SessionKind.REST, 0),
         )
 
@@ -170,8 +171,8 @@ class WeekValidatorTest {
     fun `a run the day after a lift is an error`() {
         // given
         val sessions = listOf(
-            PlannedSession(day(3), SessionKind.STRENGTH_LEGS, 40, label = "Strength B"),
-            PlannedSession(day(4), SessionKind.EASY_RUN, 40, runKm = 6.0),
+            PlannedSession(day(3), SessionKind.STRENGTH_LEGS, 40 * 60, title = "Strength B"),
+            PlannedSession(day(4), SessionKind.EASY_RUN, 40 * 60, runDistanceM = 6000),
         )
 
         // when
@@ -185,8 +186,8 @@ class WeekValidatorTest {
     fun `the condition blocks a standalone quality run, a second quality run, a 10 km run and a third run`() {
         // given
         val sessions = winterTemplate.map {
-            if (it.kind == SessionKind.EASY_RUN) it.copy(kind = SessionKind.QUALITY_RUN, runKm = 10.0) else it
-        } + PlannedSession(day(0), SessionKind.EASY_RUN, 30, runKm = 5.0)
+            if (it.kind == SessionKind.EASY_RUN) it.copy(kind = SessionKind.QUALITY_RUN, runDistanceM = 10000) else it
+        } + PlannedSession(day(0), SessionKind.EASY_RUN, 30 * 60, runDistanceM = 5000)
 
         // when
         val rules = WeekValidator.validate(monday, sessions, WeekType.LOAD, condition).map { it.rule }.toSet()
@@ -212,8 +213,8 @@ class WeekValidatorTest {
         val september = LocalDate.of(2027, 9, 6)
         val sessions = listOf(
             PlannedSession(september, SessionKind.REST, 0),
-            PlannedSession(september.plusDays(1), SessionKind.QUALITY_RUN, 50, runKm = 10.0),
-            PlannedSession(september.plusDays(2), SessionKind.SWIM_ENDURANCE, 60),
+            PlannedSession(september.plusDays(1), SessionKind.QUALITY_RUN, 50 * 60, runDistanceM = 10000),
+            PlannedSession(september.plusDays(2), SessionKind.SWIM_ENDURANCE, 60 * 60),
         )
 
         // when
@@ -227,8 +228,8 @@ class WeekValidatorTest {
     fun `a benchmark within 48 h of a leg-loading session is an error`() {
         // given
         val sessions = listOf(
-            PlannedSession(day(0), SessionKind.LONG_RIDE, 150),
-            PlannedSession(day(2), SessionKind.BENCHMARK, 60, label = "FTP test"),
+            PlannedSession(day(0), SessionKind.LONG_RIDE, 150 * 60),
+            PlannedSession(day(2), SessionKind.BENCHMARK, 60 * 60, title = "FTP test"),
             PlannedSession(day(6), SessionKind.REST, 0),
         )
 
@@ -243,13 +244,13 @@ class WeekValidatorTest {
     fun `a week without a full rest day is an error`() {
         // given
         val sessions = listOf(
-            PlannedSession(day(0), SessionKind.EASY_RIDE, 50),
-            PlannedSession(day(1), SessionKind.SWIM_TECHNIQUE, 45),
-            PlannedSession(day(2), SessionKind.EASY_RIDE, 50),
-            PlannedSession(day(3), SessionKind.CLIMBING, 90),
-            PlannedSession(day(4), SessionKind.EASY_RIDE, 50),
-            PlannedSession(day(5), SessionKind.SWIM_TECHNIQUE, 45),
-            PlannedSession(day(6), SessionKind.STRENGTH_UPPER, 40),
+            PlannedSession(day(0), SessionKind.EASY_RIDE, 50 * 60),
+            PlannedSession(day(1), SessionKind.SWIM_TECHNIQUE, 45 * 60),
+            PlannedSession(day(2), SessionKind.EASY_RIDE, 50 * 60),
+            PlannedSession(day(3), SessionKind.CLIMBING, 90 * 60),
+            PlannedSession(day(4), SessionKind.EASY_RIDE, 50 * 60),
+            PlannedSession(day(5), SessionKind.SWIM_TECHNIQUE, 45 * 60),
+            PlannedSession(day(6), SessionKind.STRENGTH_UPPER, 40 * 60),
         )
 
         // when
@@ -257,5 +258,154 @@ class WeekValidatorTest {
 
         // then
         assertTrue("rest-day" in rules, "$rules")
+    }
+}
+
+class PlannedSessionTest {
+    private val date = LocalDate.of(2026, 12, 14)
+    private val zone2 = StepTarget(TargetType.HR_ZONE, 2)
+
+    @Test
+    fun `a structured quality ride has no shape problems`() {
+        // given
+        val session = PlannedSession(
+            date, SessionKind.QUALITY_RIDE, 75 * 60, title = "Sweet spot 3 × 12 min",
+            steps = listOf(
+                WorkoutStep(StepType.WARMUP, durationS = 900, target = zone2),
+                WorkoutStep(
+                    StepType.REPEAT, count = 3,
+                    steps = listOf(
+                        WorkoutStep(StepType.INTERVAL, durationS = 720, target = StepTarget(TargetType.POWER_ZONE, 4)),
+                        WorkoutStep(StepType.RECOVERY, durationS = 300, target = StepTarget(TargetType.POWER_ZONE, 1)),
+                    ),
+                ),
+                WorkoutStep(StepType.COOLDOWN, durationS = 600, target = StepTarget(TargetType.NONE)),
+            ),
+        )
+
+        // when
+        val problems = session.shapeProblems()
+
+        // then
+        assertEquals(emptyList(), problems)
+    }
+
+    @Test
+    fun `the sport must fit the kind`() {
+        // when
+        val rideAsRun = PlannedSession(date, SessionKind.EASY_RIDE, 3600, sport = Sport.RUNNING).shapeProblems()
+        val benchmarkWithoutSport = PlannedSession(date, SessionKind.BENCHMARK, 3600).shapeProblems()
+        val restWithSport = PlannedSession(date, SessionKind.REST, 0, sport = Sport.CYCLING).shapeProblems()
+        val runBenchmark = PlannedSession(date, SessionKind.BENCHMARK, 1800, sport = Sport.RUNNING).shapeProblems()
+
+        // then
+        assertEquals(listOf("2026-12-14: EASY_RIDE is CYCLING, not RUNNING."), rideAsRun)
+        assertEquals(listOf("2026-12-14: a benchmark needs a sport."), benchmarkWithoutSport)
+        assertEquals(listOf("2026-12-14: a rest day has no sport."), restWithSport)
+        assertEquals(emptyList(), runBenchmark)
+    }
+
+    @Test
+    fun `bad steps are reported with the session`() {
+        // given
+        val session = PlannedSession(
+            date, SessionKind.EASY_RUN, 2400, runDistanceM = 6000,
+            steps = listOf(
+                WorkoutStep(StepType.INTERVAL, durationS = 600, distanceM = 2000, target = zone2),
+                WorkoutStep(StepType.INTERVAL, durationS = 600, target = StepTarget(TargetType.HR_ZONE, 6)),
+                WorkoutStep(StepType.INTERVAL, durationS = 600),
+                WorkoutStep(StepType.INTERVAL, durationS = 600, target = zone2, sport = Sport.RUNNING),
+                WorkoutStep(StepType.REPEAT, count = 2, steps = listOf(WorkoutStep(StepType.REPEAT, count = 2, steps = listOf(WorkoutStep(StepType.REST, durationS = 60, target = StepTarget(TargetType.NONE)))))),
+            ),
+        )
+
+        // when
+        val problems = session.shapeProblems()
+
+        // then
+        assertEquals(
+            listOf(
+                "2026-12-14: easy run: a interval step needs a duration or a distance, not both.",
+                "2026-12-14: easy run: a hr_zone target needs a zone from 1 to 5.",
+                "2026-12-14: easy run: a interval step needs a target (type NONE for none).",
+                "2026-12-14: easy run: a step has a sport outside a brick.",
+                "2026-12-14: easy run: a repeat inside a repeat.",
+            ),
+            problems,
+        )
+    }
+
+    @Test
+    fun `a brick may mark its run part with a sport`() {
+        // given
+        val session = PlannedSession(
+            date, SessionKind.BRICK, 120 * 60, runDistanceM = 5000,
+            steps = listOf(
+                WorkoutStep(StepType.INTERVAL, durationS = 5400, target = zone2),
+                WorkoutStep(StepType.INTERVAL, distanceM = 5000, target = zone2, sport = Sport.RUNNING),
+            ),
+        )
+
+        // when
+        val problems = session.shapeProblems()
+
+        // then
+        assertEquals(emptyList(), problems)
+    }
+}
+
+class PlannedWeekTest {
+    private val monday = LocalDate.of(2026, 12, 14)
+
+    @Test
+    fun `planned hours add up per sport and a brick counts as bike`() {
+        // given
+        val sessions = listOf(
+            PlannedSession(monday, SessionKind.SWIM_TECHNIQUE, 45 * 60),
+            PlannedSession(monday.plusDays(1), SessionKind.QUALITY_RIDE, 90 * 60),
+            PlannedSession(monday.plusDays(2), SessionKind.EASY_RUN, 40 * 60, runDistanceM = 7000),
+            PlannedSession(monday.plusDays(3), SessionKind.STRENGTH_LEGS, 45 * 60),
+            PlannedSession(monday.plusDays(4), SessionKind.REST, 0),
+            PlannedSession(monday.plusDays(5), SessionKind.BRICK, 150 * 60, runDistanceM = 5000),
+            PlannedSession(monday.plusDays(6), SessionKind.CLIMBING, 120 * 60),
+        )
+
+        // when
+        val week = PlannedWeek.of(monday, sessions, sessionsDayBefore = emptyList())
+
+        // then
+        assertEquals(SportHours(swim = 0.8, bike = 4.0, run = 0.7, strength = 0.8), week.plannedHours)
+        assertEquals(monday, week.seasonWeek?.weekStart)
+    }
+
+    @Test
+    fun `a leg lift on the Sunday before breaks a hard Monday`() {
+        // given
+        val sundayLift = PlannedSession(monday.minusDays(1), SessionKind.STRENGTH_LEGS, 45 * 60)
+        val sessions = listOf(
+            PlannedSession(monday, SessionKind.QUALITY_RIDE, 75 * 60),
+            PlannedSession(monday.plusDays(4), SessionKind.REST, 0),
+        )
+
+        // when
+        val week = PlannedWeek.of(monday, sessions, sessionsDayBefore = listOf(sundayLift))
+
+        // then
+        assertTrue(week.isBreakingRules)
+        assertTrue(week.findings.any { it.rule == "strength-then-hard" && it.date == monday }, "${week.findings}")
+        assertEquals(sessions, week.sessions)
+    }
+
+    @Test
+    fun `a week outside the season has no season week`() {
+        // given
+        val longAgo = LocalDate.of(2025, 1, 6)
+
+        // when
+        val week = PlannedWeek.of(longAgo, listOf(PlannedSession(longAgo, SessionKind.REST, 0)), sessionsDayBefore = emptyList())
+
+        // then
+        assertEquals(null, week.seasonWeek)
+        assertTrue(week.findings.any { it.rule == "key-quality-ride" }, "validated as a load week: ${week.findings}")
     }
 }

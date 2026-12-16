@@ -1,36 +1,50 @@
 package multisport.engine.plan
 
+import multisport.engine.Sport
 import multisport.engine.goals.PhaseAConstraints
 import java.time.LocalDate
 
-enum class SessionKind(val isRun: Boolean = false, val isSwim: Boolean = false, val hard: Boolean = false) {
-    REST,
-    EASY_RIDE,
-    QUALITY_RIDE(hard = true),
-    LONG_RIDE(hard = true),
-    EASY_RUN(isRun = true),
-    QUALITY_RUN(isRun = true, hard = true),
-    LONG_RUN(isRun = true, hard = true),
-    BRICK(isRun = true, hard = true),
-    SWIM_TECHNIQUE(isSwim = true),
-    SWIM_ENDURANCE(isSwim = true),
-    SWIM_QUALITY(isSwim = true),
-    STRENGTH_LEGS,
-    STRENGTH_UPPER,
-    CLIMBING,
-    WALK,
-    BENCHMARK(hard = true),
+enum class SessionKind(
+    val sport: Sport?,
+    val isRun: Boolean = false,
+    val isSwim: Boolean = false,
+    val hard: Boolean = false,
+) {
+    REST(null),
+    EASY_RIDE(Sport.CYCLING),
+    QUALITY_RIDE(Sport.CYCLING, hard = true),
+    LONG_RIDE(Sport.CYCLING, hard = true),
+    EASY_RUN(Sport.RUNNING, isRun = true),
+    QUALITY_RUN(Sport.RUNNING, isRun = true, hard = true),
+    LONG_RUN(Sport.RUNNING, isRun = true, hard = true),
+    // Stored as a ride; its run part is a step with sport RUNNING.
+    BRICK(Sport.CYCLING, isRun = true, hard = true),
+    SWIM_TECHNIQUE(Sport.SWIMMING, isSwim = true),
+    SWIM_ENDURANCE(Sport.SWIMMING, isSwim = true),
+    SWIM_QUALITY(Sport.SWIMMING, isSwim = true),
+    STRENGTH_LEGS(Sport.STRENGTH),
+    STRENGTH_UPPER(Sport.STRENGTH),
+    CLIMBING(Sport.CLIMBING),
+    WALK(Sport.WALKING_HIKING),
+    BENCHMARK(null, hard = true),
 }
 
 data class PlannedSession(
     val date: LocalDate,
     val kind: SessionKind,
-    val durationMin: Int,
-    val runKm: Double? = null,
-    val label: String? = null,
+    val durationS: Int,
+    val runDistanceM: Int? = null,
+    val title: String? = null,
     /** For a BRICK: the run part is strides, tempo or threshold, not easy. */
     val qualityRun: Boolean = false,
+    val sport: Sport? = kind.sport,
+    val description: String? = null,
+    val steps: List<WorkoutStep> = emptyList(),
 ) {
+    val durationMin: Int get() = durationS / 60
+
+    val runKm: Double? get() = runDistanceM?.let { it / 1000.0 }
+
     val isQualityRun: Boolean
         get() = kind == SessionKind.QUALITY_RUN || (kind == SessionKind.BRICK && qualityRun)
 
@@ -42,7 +56,18 @@ data class PlannedSession(
             else -> kind.isRun
         }
 
-    val name: String get() = label ?: kind.name.lowercase().replace('_', ' ')
+    val name: String get() = title ?: kind.name.lowercase().replace('_', ' ')
+
+    fun shapeProblems(): List<String> = buildList {
+        when {
+            kind == SessionKind.REST && sport != null -> add("$date: a rest day has no sport.")
+            kind == SessionKind.BENCHMARK && sport == null -> add("$date: a benchmark needs a sport.")
+            kind.sport != null && sport != kind.sport -> add("$date: ${kind.name} is ${kind.sport}, not $sport.")
+        }
+        if (durationS < 0) add("$date: ${name} has a negative duration.")
+        if (runDistanceM != null && runDistanceM <= 0) add("$date: ${name} has a run distance that is not positive.")
+        steps.forEach { step -> addAll(step.problems(isTopLevel = true, isInBrick = kind == SessionKind.BRICK).map { "$date: ${name}: $it" }) }
+    }
 }
 
 // weekly-plan.md "Week validation checklist" + "the condition" (goals.md).
@@ -129,11 +154,12 @@ object WeekValidator {
                 findings += Finding(Severity.ERROR, "condition-quality-off-bike", run.date,
                     "${run.date}: ${run.name} is a standalone quality run. Before ${condition.until} the quality run goes only off the bike — make it the brick run.")
             }
+            val runKm = run.runKm
             when {
-                run.runKm == null -> findings += Finding(Severity.WARNING, "condition-run-distance", run.date,
+                runKm == null -> findings += Finding(Severity.WARNING, "condition-run-distance", run.date,
                     "${run.date}: ${run.name} has no distance. Set it so the ${condition.maxRunKm} km cap can be checked.")
-                run.runKm > condition.maxRunKm -> findings += Finding(Severity.ERROR, "condition-run-distance", run.date,
-                    "${run.date}: ${run.name} is ${run.runKm} km. The cap is ${condition.maxRunKm} km until ${condition.until}.")
+                runKm > condition.maxRunKm -> findings += Finding(Severity.ERROR, "condition-run-distance", run.date,
+                    "${run.date}: ${run.name} is $runKm km. The cap is ${condition.maxRunKm} km until ${condition.until}.")
             }
         }
         if (swims.size > condition.maxSwimsPerWeek) {

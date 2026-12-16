@@ -107,6 +107,70 @@ export interface GateConfirmation {
   confirmedOn: string
 }
 
+export type SessionKind =
+  | 'REST'
+  | 'EASY_RIDE'
+  | 'QUALITY_RIDE'
+  | 'LONG_RIDE'
+  | 'EASY_RUN'
+  | 'QUALITY_RUN'
+  | 'LONG_RUN'
+  | 'BRICK'
+  | 'SWIM_TECHNIQUE'
+  | 'SWIM_ENDURANCE'
+  | 'SWIM_QUALITY'
+  | 'STRENGTH_LEGS'
+  | 'STRENGTH_UPPER'
+  | 'CLIMBING'
+  | 'WALK'
+  | 'BENCHMARK'
+
+export type Sport =
+  | 'CYCLING'
+  | 'RUNNING'
+  | 'SWIMMING'
+  | 'STRENGTH'
+  | 'CLIMBING'
+  | 'WALKING_HIKING'
+  | 'MOBILITY'
+  | 'WINTER_SPORTS'
+  | 'SURFING'
+  | 'OTHER'
+
+export interface WorkoutStep {
+  type: 'WARMUP' | 'INTERVAL' | 'RECOVERY' | 'REST' | 'COOLDOWN' | 'REPEAT'
+  durationS: number | null
+  distanceM: number | null
+  target: { type: 'NONE' | 'HR_ZONE' | 'POWER_ZONE' | 'PACE_ZONE'; zone: number | null } | null
+  count: number | null
+  steps: WorkoutStep[]
+  sport: Sport | null
+  note: string | null
+}
+
+export interface PlannedSession {
+  date: string
+  kind: SessionKind
+  sport: Sport | null
+  hard: boolean
+  durationS: number
+  runDistanceM: number | null
+  qualityRun: boolean
+  title: string | null
+  description: string | null
+  steps: WorkoutStep[]
+}
+
+export interface WeekSessions {
+  weekStart: string
+  weekType: WeekType | null
+  targetHours: number | null
+  sportHours: SportHours | null
+  plannedHours: SportHours
+  sessions: PlannedSession[]
+  findings: Finding[]
+}
+
 export class NotLoggedInError extends Error {}
 
 export class ApiError extends Error {
@@ -150,6 +214,7 @@ export const api = {
   getSeason: () => request<Season>('/api/season'),
   getFitness: (from?: string, to?: string) => request<Fitness>(`/api/fitness${query({ from, to })}`),
   getGates: () => request<Gates>('/api/gates'),
+  getWeekSessions: (monday: string) => request<WeekSessions>(`/api/weeks/${monday}/sessions`),
   createGateConfirmation: (gateKey: string) =>
     request<GateConfirmation>(`/api/gates/${encodeURIComponent(gateKey)}/confirmation`, { method: 'POST' }),
   createSession: (password: string) =>
