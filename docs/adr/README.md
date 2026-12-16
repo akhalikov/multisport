@@ -42,3 +42,4 @@ before this convention existed — the greenfield build and the shipped pipeline
 | [0013](0013-retire-the-home-server-stack-and-grafana.md) | Retire the home-server stack: Grafana, the v1 Postgres, `db/` and `infra/` | 2026-12-03 | Proposed |
 | [0014](0014-split-the-code-into-a-public-repo.md) | Split the code into a public repo; keep the knowledge base private | 2026-12-03 | Proposed |
 | [0015](0015-store-planned-sessions-and-check-each-week.md) | Store planned sessions a week at a time, and refuse a week that breaks the rules | 2026-12-09 | Proposed |
+| [0016](0016-give-a-daily-go-or-no-go-for-the-planned-session.md) | Give a daily go / no-go for the planned session, and lead the dashboard with it | 2026-12-16 | Proposed |

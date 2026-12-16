@@ -32,7 +32,7 @@ object WeekSessionsMapper {
         total = sportHours.total,
     )
 
-    private fun toSessionResponse(session: PlannedSession) = PlannedSessionResponse(
+    fun toSessionResponse(session: PlannedSession) = PlannedSessionResponse(
         date = session.date,
         kind = session.kind.name,
         sport = session.sport?.name,

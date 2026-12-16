@@ -1,15 +1,12 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError, NotLoggedInError } from '../api'
 import { App } from '../App'
 import { LineChart } from '../LineChart'
 import { FitnessCharts, IntensityWeeks } from '../panels/FitnessPanels'
 import { GatesPanel } from '../panels/GatesPanel'
 import { SeasonPanel } from '../panels/SeasonPanel'
-import { TodayPanel } from '../panels/TodayPanel'
-import { WeekPanel } from '../panels/WeekPanel'
-import { mondayOf, toIsoDate } from '../format'
 import fitness from './fixtures/fitness.json'
 import gates from './fixtures/gates.json'
 import season from './fixtures/season.json'
@@ -22,8 +19,16 @@ const dashboardRoutes = {
   'GET /api/season': () => json(200, season),
   'GET /api/fitness': () => json(200, fitness),
   'GET /api/gates': () => json(200, gates),
-  [`GET /api/weeks/${mondayOf(toIsoDate(new Date()))}/sessions`]: () => json(200, week),
+  'GET /api/weeks/2026-12-07/sessions': () => json(200, week),
 }
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 9, 9, 0) })
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+})
 
 describe('api', () => {
   it('turns a 401 into NotLoggedInError with the server message', async () => {
@@ -64,13 +69,13 @@ describe('api', () => {
   })
 })
 
-describe('Today', () => {
-  it('shows the verdict on the blaze and the reasons', async () => {
+describe('Readiness', () => {
+  it('shows the verdict on the blaze, the reasons and the load figures', async () => {
     // given
-    mockFetch({ 'GET /api/today': () => json(200, today) })
+    mockFetch(dashboardRoutes)
 
     // when
-    render(<TodayPanel />)
+    render(<App />)
 
     // then
     expect(await screen.findByText('Easy')).toBeInTheDocument()
@@ -80,8 +85,8 @@ describe('Today', () => {
 
   it('asks the server again with legsSore when the legs are sore', async () => {
     // given
-    const fetchMock = mockFetch({ 'GET /api/today': () => json(200, today) })
-    render(<TodayPanel />)
+    const fetchMock = mockFetch(dashboardRoutes)
+    render(<App />)
     await screen.findByText('Easy')
 
     // when
@@ -90,6 +95,87 @@ describe('Today', () => {
     // then
     expect(fetchMock).toHaveBeenLastCalledWith('/api/today?legsSore=true', expect.anything())
     expect(screen.getByRole('button', { name: 'Sore' })).toHaveAttribute('aria-pressed', 'true')
+  })
+})
+
+const qualityRide = {
+  date: '2026-12-09',
+  kind: 'QUALITY_RIDE',
+  sport: 'CYCLING',
+  hard: true,
+  durationS: 4500,
+  runDistanceM: null,
+  qualityRun: false,
+  title: 'Sweet spot 3 × 12 min',
+  description: 'The key ride of the week.',
+  steps: [
+    { type: 'WARMUP', durationS: 900, distanceM: null, target: { type: 'HR_ZONE', zone: 2 }, count: null, steps: [], sport: null, note: null },
+    {
+      type: 'REPEAT',
+      durationS: null,
+      distanceM: null,
+      target: null,
+      count: 3,
+      steps: [
+        { type: 'INTERVAL', durationS: 720, distanceM: null, target: { type: 'POWER_ZONE', zone: 4 }, count: null, steps: [], sport: null, note: null },
+        { type: 'RECOVERY', durationS: 300, distanceM: null, target: { type: 'POWER_ZONE', zone: 1 }, count: null, steps: [], sport: null, note: null },
+      ],
+      sport: null,
+      note: null,
+    },
+  ],
+}
+
+const easyRide = { ...qualityRide, kind: 'EASY_RIDE', hard: false, durationS: 3600, title: 'Easy ride', description: null, steps: [] }
+
+describe("Today's session", () => {
+  it('shows the steps, the coach note and an easy swap when readiness says easy', async () => {
+    // given
+    mockFetch({
+      ...dashboardRoutes,
+      'GET /api/today': () => json(200, { ...today, sessions: [{ session: qualityRide, call: 'GO_EASY', swap: easyRide }] }),
+      'GET /api/weeks/2026-12-07/sessions': () =>
+        json(200, { ...week, sessions: week.sessions.map((session) => (session.date === '2026-12-09' ? qualityRide : session)) }),
+    })
+
+    // when
+    render(<App />)
+
+    // then
+    expect(await screen.findByRole('heading', { name: /Sweet spot 3 × 12 min/ })).toBeInTheDocument()
+    expect(await screen.findByText(/Swap it for: Easy ride, 1 h, HR zone 2\./)).toBeInTheDocument()
+    expect(screen.getByText('Go easy')).toBeInTheDocument()
+    expect(screen.getByText('15 min warm-up · HR zone 2')).toBeInTheDocument()
+    expect(screen.getByText('12 min interval · power zone 4')).toBeInTheDocument()
+    expect(screen.getByText('Coach: The key ride of the week.')).toBeInTheDocument()
+  })
+
+  it('shows another day when it is picked in the week, then goes back to today', async () => {
+    // given
+    mockFetch(dashboardRoutes)
+    render(<App />)
+    await screen.findByRole('heading', { name: 'Drills' })
+
+    // when
+    await userEvent.click(within(screen.getByRole('listitem', { name: 'Fri 11 Dec' })).getByRole('button'))
+
+    // then
+    expect(screen.getByRole('heading', { name: 'Friday 11 December' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Strength A/ })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Back to today' }))
+    expect(screen.getByRole('heading', { name: "Today's session" })).toBeInTheDocument()
+  })
+
+  it('still shows the plan when readiness cannot be loaded', async () => {
+    // given
+    mockFetch({ ...dashboardRoutes, 'GET /api/today': () => json(500) })
+
+    // when
+    render(<App />)
+
+    // then
+    expect(await screen.findByRole('heading', { name: 'Drills' })).toBeInTheDocument()
+    expect(screen.queryByText('Go')).not.toBeInTheDocument()
   })
 })
 
@@ -112,10 +198,10 @@ describe('Season', () => {
 describe('This week', () => {
   it('shows each session under its day, today marked and the warnings', async () => {
     // given
-    mockFetch({ 'GET /api/weeks/2026-12-07/sessions': () => json(200, week) })
+    mockFetch(dashboardRoutes)
 
     // when
-    render(<WeekPanel today="2026-12-09" />)
+    render(<App />)
 
     // then
     const tuesday = await screen.findByRole('listitem', { name: 'Tue 8 Dec' })
@@ -130,40 +216,42 @@ describe('This week', () => {
 
   it('asks for the week of the Monday before today', async () => {
     // given
-    const fetchMock = mockFetch({ 'GET /api/weeks/2026-12-07/sessions': () => json(200, week) })
+    vi.setSystemTime(new Date(2026, 11, 13, 9, 0))
+    const fetchMock = mockFetch(dashboardRoutes)
 
     // when
-    render(<WeekPanel today="2026-12-13" />)
+    render(<App />)
 
     // then
     await screen.findByText('Load week · 3.6 h planned of 10.5 h')
-    expect(fetchMock.mock.calls.map((call) => call[0])).toEqual(['/api/weeks/2026-12-07/sessions'])
+    expect(fetchMock.mock.calls.map((call) => call[0])).toContain('/api/weeks/2026-12-07/sessions')
   })
 
   it('says when the coach has not written the week yet', async () => {
     // given
     mockFetch({
-      'GET /api/weeks/2026-12-14/sessions': () =>
-        json(200, { ...week, weekStart: '2026-12-14', plannedHours: { swim: 0, bike: 0, run: 0, strength: 0, total: 0 }, sessions: [], findings: [] }),
+      ...dashboardRoutes,
+      'GET /api/weeks/2026-12-07/sessions': () =>
+        json(200, { ...week, plannedHours: { swim: 0, bike: 0, run: 0, strength: 0, total: 0 }, sessions: [], findings: [] }),
     })
 
     // when
-    render(<WeekPanel today="2026-12-14" />)
+    render(<App />)
 
     // then
-    expect(await screen.findByText('No plan for this week yet. The coach writes it.')).toBeInTheDocument()
+    expect(await screen.findAllByText('No plan for this week yet. The coach writes it.')).toHaveLength(2)
   })
 
   it('offers a retry when the week cannot be loaded', async () => {
     // given
-    mockFetch({ 'GET /api/weeks/2026-12-07/sessions': () => json(500) })
+    mockFetch({ ...dashboardRoutes, 'GET /api/weeks/2026-12-07/sessions': () => json(500) })
 
     // when
-    render(<WeekPanel today="2026-12-09" />)
+    render(<App />)
 
     // then
-    expect(await screen.findByRole('alert')).toHaveTextContent('The server answered 500.')
-    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
+    expect((await screen.findAllByRole('alert'))[0]).toHaveTextContent('The server answered 500.')
+    expect(screen.getAllByRole('button', { name: 'Try again' }).length).toBeGreaterThan(0)
   })
 })
 
@@ -257,7 +345,7 @@ describe('Gates', () => {
 })
 
 describe('Dashboard', () => {
-  it('shows all six sections on one page', async () => {
+  it('shows all seven sections on one page', async () => {
     // given
     mockFetch(dashboardRoutes)
 
@@ -336,7 +424,7 @@ describe('Dashboard', () => {
       'GET /api/season': () => json(401, { message: 'Not logged in.' }),
       'GET /api/fitness': () => json(401, { message: 'Not logged in.' }),
       'GET /api/gates': () => json(401, { message: 'Not logged in.' }),
-      [`GET /api/weeks/${mondayOf(toIsoDate(new Date()))}/sessions`]: () => json(401, { message: 'Not logged in.' }),
+      'GET /api/weeks/2026-12-07/sessions': () => json(401, { message: 'Not logged in.' }),
       'POST /api/login': () => json(401, { message: 'Wrong password.' }),
     })
     render(<App />)

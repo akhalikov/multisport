@@ -1,5 +1,5 @@
 {
- "date": "2026-12-02",
+ "date": "2026-12-09",
  "verdict": "EASY",
  "acwr": 1.32,
  "acuteTss": 339.9,
@@ -8,5 +8,23 @@
  "reasons": [
   "Load is climbing fast: 1.32\u00d7 your usual week. Keep today easy.",
   "HRV is below your normal band last night."
+ ],
+ "sessions": [
+  {
+   "session": {
+    "date": "2026-12-09",
+    "kind": "SWIM_TECHNIQUE",
+    "sport": "SWIMMING",
+    "hard": false,
+    "durationS": 2700,
+    "runDistanceM": null,
+    "qualityRun": false,
+    "title": "Drills",
+    "description": null,
+    "steps": []
+   },
+   "call": "GO",
+   "swap": null
+  }
  ]
 }
