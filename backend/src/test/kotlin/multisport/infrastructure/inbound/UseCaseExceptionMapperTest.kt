@@ -4,6 +4,7 @@ import multisport.application.GateAlreadyConfirmedException
 import multisport.application.GateNotFoundException
 import multisport.application.InvalidDateRangeException
 import multisport.application.InvalidPasswordException
+import multisport.application.InvalidWeekException
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import kotlin.test.assertEquals
@@ -61,5 +62,18 @@ class UseCaseExceptionMapperTest {
         // then
         assertEquals(401, response.status)
         assertEquals(ErrorResponse("Wrong password."), response.entity)
+    }
+
+    @Test
+    fun `an invalid week gives 400`() {
+        // given
+        val exception = InvalidWeekException("2026-12-08 is not a Monday.")
+
+        // when
+        val response = mapper.toResponse(exception)
+
+        // then
+        assertEquals(400, response.status)
+        assertEquals(ErrorResponse("2026-12-08 is not a Monday."), response.entity)
     }
 }

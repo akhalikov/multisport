@@ -25,6 +25,9 @@ Five endpoints under `/api`. Each calls exactly one use case.
 | `GET /api/gates` | `GatesQuery` | `GateDetector.evaluate` + `GO_NO_GO.evaluate` + `CONDITION.audit` |
 | `POST /api/gates/{key}/confirmation` | `CreateGateConfirmationAction` | writes `gate_confirmations` |
 
+[ADR 0015](0015-store-planned-sessions-and-check-each-week.md) adds two more:
+`GET` and `POST /api/weeks/{monday}/sessions`.
+
 ### Rules for every endpoint
 
 1. Every success body is JSON.
