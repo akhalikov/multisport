@@ -3,7 +3,12 @@ package multisport.infrastructure.inbound
 import multisport.application.GateAlreadyConfirmedException
 import multisport.application.GateNotFoundException
 import multisport.application.InvalidDateRangeException
+import multisport.application.InvalidTimeOffException
 import multisport.application.InvalidWeekException
+import multisport.application.TimeOffNotFoundException
+import multisport.application.TimeOffOverlapException
+import multisport.engine.load.TimeOffPeriod
+import multisport.engine.load.TimeOffType
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import kotlin.test.assertEquals
@@ -61,5 +66,29 @@ class UseCaseExceptionMapperTest {
         // then
         assertEquals(400, response.status)
         assertEquals(ErrorResponse("2026-12-08 is not a Monday."), response.entity)
+    }
+
+    @Test
+    fun `time off with wrong dates gives 400, an unknown one 404 and an overlap 409`() {
+        // given
+        val exceptions = listOf(
+            InvalidTimeOffException("A period that starts in the future needs a last day."),
+            TimeOffNotFoundException(7),
+            TimeOffOverlapException(TimeOffPeriod(TimeOffType.TRAVEL, LocalDate.of(2026, 12, 1), note = "Secret.")),
+        )
+
+        // when
+        val responses = exceptions.map(mapper::toResponse)
+
+        // then
+        assertEquals(listOf(400, 404, 409), responses.map { it.status })
+        assertEquals(
+            listOf(
+                ErrorResponse("A period that starts in the future needs a last day."),
+                ErrorResponse("Unknown time off: 7."),
+                ErrorResponse("These days overlap with another travel period that starts on 2026-12-01."),
+            ),
+            responses.map { it.entity },
+        )
     }
 }

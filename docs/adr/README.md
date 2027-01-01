@@ -46,3 +46,4 @@ before this convention existed — the greenfield build and the shipped pipeline
 | [0017](0017-log-in-with-strava-only.md) | Log in with Strava only, and sign sessions with their own secret | 2027-01-01 | Proposed |
 | [0018](0018-log-out-from-the-dashboard.md) | Log out from the dashboard | 2027-01-01 | Proposed |
 | [0019](0019-sync-garmin-inside-the-app-with-the-personal-api.md) | Sync Garmin inside the app, with Garmin's Personal API | 2027-01-01 | Accepted |
+| [0020](0020-register-time-off.md) | Register time off, and let it win over readiness | 2027-01-01 | Accepted |

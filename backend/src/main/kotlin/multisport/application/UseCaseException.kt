@@ -1,5 +1,6 @@
 package multisport.application
 
+import multisport.engine.load.TimeOffPeriod
 import multisport.engine.plan.Finding
 import multisport.engine.plan.Severity
 import java.time.Duration
@@ -18,6 +19,13 @@ class InvalidWeekException(message: String) : UseCaseException(message)
 
 class GarminSyncTooSoonException(pause: Duration) :
     UseCaseException("Wait ${pause.toMinutes()} minutes between two manual syncs.")
+
+class InvalidTimeOffException(message: String) : UseCaseException(message)
+
+class TimeOffNotFoundException(periodId: Long) : UseCaseException("Unknown time off: $periodId.")
+
+class TimeOffOverlapException(period: TimeOffPeriod) :
+    UseCaseException("These days overlap with another ${period.type.name.lowercase()} period that starts on ${period.firstDay}.")
 
 // Not a UseCaseException: its answer carries the findings, not only a message.
 class WeekBreaksRulesException(val findings: List<Finding>) : RuntimeException(message(findings)) {
