@@ -79,7 +79,7 @@ A new database has no athlete and no training data, so most panels show an error
 expected: the repo ships no personal data. To fill it with your own, insert a row into `athletes` and
 add `GARMIN_API_KEY` to `backend/.env`. You create the key in
 [Garmin Connect](https://connect.garmin.com/app/settings/personalApiToken). The sync runs at 07:30, 10:30
-and 21:30, Warsaw time.
+and 21:30, Warsaw time, or when you press **Sync now** in the dashboard.
 
 ## Run the tests
 
