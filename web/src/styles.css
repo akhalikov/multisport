@@ -285,11 +285,6 @@ p {
   background: var(--no-data);
 }
 
-.blaze.small {
-  min-height: 3.2rem;
-  width: 4.6rem;
-}
-
 .figures {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
