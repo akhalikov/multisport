@@ -1,45 +1,32 @@
-import { useState, type FormEvent } from 'react'
-import { api } from './api'
+import { useEffect, useState } from 'react'
 import { Blaze } from './components'
 
-export function LoginScreen({ onLoggedIn }: { onLoggedIn: () => void }) {
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const [isSending, setIsSending] = useState(false)
+const FAILURE_MESSAGES = new Map([
+  ['denied', 'You did not approve the Strava login.'],
+  ['expired', 'The Strava login took too long. Try again.'],
+  ['not-allowed', 'This Strava account has no access.'],
+  ['failed', 'Strava did not answer as expected. Try again later.'],
+])
 
-  async function logIn(event: FormEvent) {
-    event.preventDefault()
-    setIsSending(true)
-    setError(null)
-    try {
-      await api.createSession(password)
-      onLoggedIn()
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Login failed.')
-    } finally {
-      setIsSending(false)
-    }
-  }
+export function LoginScreen() {
+  const [failureReason] = useState(() => new URLSearchParams(window.location.search).get('login'))
+  const failureMessage = FAILURE_MESSAGES.get(failureReason ?? '')
+
+  // A reload must not show an old failure again.
+  useEffect(() => window.history.replaceState(null, '', window.location.pathname), [])
 
   return (
     <main className="login">
       <Blaze verdict="GO" size="small" />
       <h1>Multisport</h1>
-      <form className="stack" onSubmit={logIn}>
-        <label htmlFor="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          required
-        />
-        {error && <p role="alert">{error}</p>}
-        <button className="button primary" type="submit" disabled={isSending || password === ''}>
-          Log in
-        </button>
-      </form>
+      {failureMessage && <p role="alert">{failureMessage}</p>}
+      <a className="strava-login" href="/api/login/strava">
+        <img src="/btn_strava_connect_with_orange.svg" alt="Connect with Strava" width="237" height="48" />
+      </a>
+      <p className="muted login-links">
+        <a href="/privacy.html">Privacy</a>
+        <a href="https://www.strava.com/settings/apps">My Strava account</a>
+      </p>
     </main>
   )
 }
