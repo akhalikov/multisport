@@ -8,7 +8,7 @@
 
 ## 1. What Artur wants
 
-Artur asked for a **Connect with Strava** button on the login screen, like the one in Iron Trainer.
+Artur asked for a **Connect with Strava** button on the login screen.
 
 **Success:** Artur clicks the button, approves once on Strava, and lands on the dashboard with the same
 30-day session that the password gives today. Nobody else can get in with their Strava account.
