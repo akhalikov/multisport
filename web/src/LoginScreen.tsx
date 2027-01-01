@@ -16,6 +16,7 @@ export function LoginScreen() {
 
   return (
     <main className="login">
+      <img src="/icon.svg" alt="" width="56" height="56" />
       <h1>Multisport</h1>
       {failureMessage && <p role="alert">{failureMessage}</p>}
       <a className="strava-login" href="/api/login/strava">
