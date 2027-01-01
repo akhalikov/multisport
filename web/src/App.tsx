@@ -13,22 +13,12 @@ import { NotLoggedInContext, useLoad } from './useLoad'
 
 export function App() {
   const [isLoggedOut, setIsLoggedOut] = useState(false)
-  const [sessionCount, setSessionCount] = useState(0)
 
-  if (isLoggedOut) {
-    return (
-      <LoginScreen
-        onLoggedIn={() => {
-          setIsLoggedOut(false)
-          setSessionCount((count) => count + 1)
-        }}
-      />
-    )
-  }
+  if (isLoggedOut) return <LoginScreen />
 
   return (
     <NotLoggedInContext.Provider value={() => setIsLoggedOut(true)}>
-      <Dashboard key={sessionCount} />
+      <Dashboard />
     </NotLoggedInContext.Provider>
   )
 }
