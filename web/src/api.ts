@@ -1,4 +1,4 @@
-// Shapes from ADR 0009 (the engine API) and ADR 0017 and 0018 (login and logout).
+// Shapes from ADR 0009 (the engine API) and ADR 0017 and 0018 (login and logout) and ADR 0019 (Garmin sync).
 
 export type Verdict = 'GO' | 'EASY' | 'REST' | 'INSUFFICIENT_DATA'
 
@@ -180,6 +180,13 @@ export interface WeekSessions {
   findings: Finding[]
 }
 
+export interface GarminSync {
+  enabled: boolean
+  lastSyncAt: string | null
+  lastFailure: 'KEY_REFUSED' | 'TOO_MANY_REQUESTS' | 'GARMIN_UNAVAILABLE' | 'UNEXPECTED' | null
+  lastSuccessAt: string | null
+}
+
 export class NotLoggedInError extends Error {}
 
 export class ApiError extends Error {
@@ -224,6 +231,7 @@ export const api = {
   getFitness: (from?: string, to?: string) => request<Fitness>(`/api/fitness${query({ from, to })}`),
   getGates: () => request<Gates>('/api/gates'),
   getWeekSessions: (monday: string) => request<WeekSessions>(`/api/weeks/${monday}/sessions`),
+  getGarminSync: () => request<GarminSync>('/api/garmin-sync'),
   createGateConfirmation: (gateKey: string) =>
     request<GateConfirmation>(`/api/gates/${encodeURIComponent(gateKey)}/confirmation`, { method: 'POST' }),
   deleteSession: () => request<void>('/api/session', { method: 'DELETE' }),

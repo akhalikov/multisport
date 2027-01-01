@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { api } from './api'
 import { LoadState } from './components'
 import { addDays, formatDayLong, mondayOf, toIsoDate } from './format'
+import { GarminSyncStatus } from './GarminSyncStatus'
 import { LoginScreen } from './LoginScreen'
 import { LogoutButton } from './LogoutButton'
 import { FitnessCharts, IntensityWeeks, RangeButtons } from './panels/FitnessPanels'
@@ -40,6 +41,7 @@ function Dashboard() {
       <header className="dashboard-header">
         <h1>Multisport</h1>
         <div className="header-side">
+          <GarminSyncStatus />
           <p className="muted">{formatDayLong(today)}</p>
           <LogoutButton />
         </div>

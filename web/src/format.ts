@@ -61,3 +61,10 @@ export function formatDuration(seconds: number): string {
   const rest = minutes % 60
   return rest === 0 ? `${minutes / 60} h` : `${Math.floor(minutes / 60)} h ${rest}`
 }
+
+export function formatDayTime(isoInstant: string): string {
+  const instant = new Date(isoInstant)
+  const isoDate = toIsoDate(instant)
+  const time = instant.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+  return isoDate === toIsoDate(new Date()) ? `today ${time}` : `${formatDayShort(isoDate)}, ${time}`
+}

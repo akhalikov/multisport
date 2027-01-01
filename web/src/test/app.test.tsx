@@ -14,11 +14,19 @@ import today from './fixtures/today.json'
 import week from './fixtures/week.json'
 import { json, mockFetch } from './mockFetch'
 
+const garminSync = {
+  enabled: true,
+  lastSyncAt: new Date(2026, 11, 9, 7, 31).toISOString(),
+  lastFailure: null,
+  lastSuccessAt: new Date(2026, 11, 9, 7, 31).toISOString(),
+}
+
 const dashboardRoutes = {
   'GET /api/today': () => json(200, today),
   'GET /api/season': () => json(200, season),
   'GET /api/fitness': () => json(200, fitness),
   'GET /api/gates': () => json(200, gates),
+  'GET /api/garmin-sync': () => json(200, garminSync),
   'GET /api/weeks/2026-12-07/sessions': () => json(200, week),
 }
 
@@ -71,6 +79,48 @@ describe('api', () => {
 
     // then
     expect(fetchMock.mock.calls.map((call) => call[0])).toEqual(['/api/today', '/api/today?legsSore=true'])
+  })
+})
+
+describe('Garmin sync', () => {
+  const lastSuccessAt = new Date(2026, 11, 8, 21, 31).toISOString()
+
+  it.each([
+    [{}, 'Garmin synced today 07:31'],
+    [{ lastSyncAt: lastSuccessAt }, 'Garmin synced 8 Dec, 21:31'],
+    [
+      { lastFailure: 'GARMIN_UNAVAILABLE', lastSuccessAt },
+      'Garmin sync failed today 07:31. Last good sync: 8 Dec, 21:31.',
+    ],
+    [{ lastFailure: 'UNEXPECTED', lastSuccessAt: null }, 'Garmin sync failed today 07:31.'],
+    [{ lastSyncAt: null, lastSuccessAt: null }, 'Garmin has not synced yet.'],
+    [{ enabled: false }, 'Garmin sync is off: the app has no key.'],
+  ])('shows the state %j in the header', async (state, message) => {
+    // given
+    mockFetch({ ...dashboardRoutes, 'GET /api/garmin-sync': () => json(200, { ...garminSync, ...state }) })
+
+    // when
+    render(<App />)
+
+    // then
+    expect(await screen.findByText(message)).toBeInTheDocument()
+  })
+
+  it('links to the key page when Garmin refuses the key', async () => {
+    // given
+    mockFetch({
+      ...dashboardRoutes,
+      'GET /api/garmin-sync': () => json(200, { ...garminSync, lastFailure: 'KEY_REFUSED' }),
+    })
+
+    // when
+    render(<App />)
+
+    // then
+    expect(await screen.findByRole('link', { name: 'Create a new one.' })).toHaveAttribute(
+      'href',
+      'https://connect.garmin.com/app/settings/personalApiToken',
+    )
   })
 })
 
