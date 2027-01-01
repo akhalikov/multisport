@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError, NotLoggedInError } from '../api'
@@ -16,6 +16,7 @@ import { json, mockFetch } from './mockFetch'
 
 const garminSync = {
   enabled: true,
+  running: false,
   lastSyncAt: new Date(2026, 11, 9, 7, 31).toISOString(),
   lastFailure: null,
   lastSuccessAt: new Date(2026, 11, 9, 7, 31).toISOString(),
@@ -94,6 +95,7 @@ describe('Garmin sync', () => {
     ],
     [{ lastFailure: 'UNEXPECTED', lastSuccessAt: null }, 'Garmin sync failed today 07:31.'],
     [{ lastSyncAt: null, lastSuccessAt: null }, 'Garmin has not synced yet.'],
+    [{ running: true }, 'Garmin is syncing…'],
     [{ enabled: false }, 'Garmin sync is off: the app has no key.'],
   ])('shows the state %j in the header', async (state, message) => {
     // given
@@ -121,6 +123,74 @@ describe('Garmin sync', () => {
       'href',
       'https://connect.garmin.com/app/settings/personalApiToken',
     )
+  })
+})
+
+describe('Sync now', () => {
+  it('starts a sync, waits for its end and loads the new data', async () => {
+    // given
+    const syncedAt = new Date(2026, 11, 9, 8, 59).toISOString()
+    const syncs = [garminSync, { ...garminSync, running: true }, { ...garminSync, lastSyncAt: syncedAt }]
+    const fetchMock = mockFetch({
+      ...dashboardRoutes,
+      'GET /api/garmin-sync': () => json(200, syncs.length > 1 ? syncs.shift() : syncs[0]),
+      'POST /api/garmin-sync': () => json(204),
+    })
+    render(<App />)
+    await screen.findByText('Garmin synced today 07:31')
+
+    // when
+    await userEvent.click(screen.getByRole('button', { name: 'Sync now' }))
+
+    // then
+    expect(await screen.findByText('Garmin is syncing…')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sync now' })).toBeDisabled()
+    expect(await screen.findByText('Garmin synced today 08:59', {}, { timeout: 4000 })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sync now' })).toBeEnabled()
+    for (const path of ['/api/today', '/api/fitness', '/api/gates', '/api/weeks/2026-12-07/sessions']) {
+      await waitFor(() => expect(fetchMock.mock.calls.filter(([url]) => url.split('?')[0] === path)).toHaveLength(2))
+    }
+  })
+
+  it('keeps waiting when one status request fails', async () => {
+    // given
+    const answers = [
+      json(200, { ...garminSync, running: true }),
+      json(502),
+      json(200, { ...garminSync, lastSyncAt: new Date(2026, 11, 9, 8, 59).toISOString() }),
+    ]
+    mockFetch({ ...dashboardRoutes, 'GET /api/garmin-sync': () => (answers.length > 1 ? answers.shift()! : answers[0]) })
+
+    // when
+    render(<App />)
+
+    // then
+    expect(await screen.findByText('Garmin synced today 08:59', {}, { timeout: 8000 })).toBeInTheDocument()
+  }, 10_000)
+
+  it('shows why the server refuses a sync', async () => {
+    // given
+    const message = 'Wait 5 minutes between two manual syncs.'
+    mockFetch({ ...dashboardRoutes, 'POST /api/garmin-sync': () => json(429, { message }) })
+    render(<App />)
+
+    // when
+    await userEvent.click(await screen.findByRole('button', { name: 'Sync now' }))
+
+    // then
+    expect(await screen.findByRole('alert')).toHaveTextContent(message)
+  })
+
+  it('has no button without a key', async () => {
+    // given
+    mockFetch({ ...dashboardRoutes, 'GET /api/garmin-sync': () => json(200, { ...garminSync, enabled: false }) })
+
+    // when
+    render(<App />)
+
+    // then
+    await screen.findByText('Garmin sync is off: the app has no key.')
+    expect(screen.queryByRole('button', { name: 'Sync now' })).not.toBeInTheDocument()
   })
 })
 
@@ -364,7 +434,7 @@ describe('Gates', () => {
       'GET /api/gates': () => json(200, gates),
       'POST /api/gates/S1/confirmation': () => json(201, { gateKey: 'S1', confirmedOn: '2026-12-02' }),
     })
-    render(<GatesPanel />)
+    render(<GatesPanel syncCount={0} />)
     await userEvent.click(await screen.findByRole('button', { name: 'Mark S1 as passed' }))
 
     // when
@@ -380,7 +450,7 @@ describe('Gates', () => {
     mockFetch({ 'GET /api/gates': () => json(200, gates) })
 
     // when
-    render(<GatesPanel />)
+    render(<GatesPanel syncCount={0} />)
 
     // then
     expect(await screen.findByRole('button', { name: 'I did T1' })).toBeInTheDocument()
@@ -391,7 +461,7 @@ describe('Gates', () => {
     mockFetch({ 'GET /api/gates': () => json(200, gates) })
 
     // when
-    render(<GatesPanel />)
+    render(<GatesPanel syncCount={0} />)
 
     // then
     expect(await screen.findByText('Go / no-go: Not decided yet')).toBeInTheDocument()

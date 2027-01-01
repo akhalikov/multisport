@@ -22,13 +22,24 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.Clock
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.util.concurrent.ExecutorService
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+
+private class MovingClock(var instant: Instant) : Clock() {
+    override fun getZone(): ZoneId = ZoneId.of("Europe/Warsaw")
+    override fun withZone(zone: ZoneId) = this
+    override fun instant(): Instant = instant
+}
 
 @QuarkusTest
 class CreateGarminSyncActionTest {
@@ -50,6 +61,9 @@ class CreateGarminSyncActionTest {
 
     @Inject
     lateinit var garminSyncRepository: GarminSyncRepository
+
+    @Inject
+    lateinit var executorService: ExecutorService
 
     @Inject
     lateinit var clock: Clock
@@ -211,14 +225,108 @@ class CreateGarminSyncActionTest {
         assertEquals(emptyList(), fakeGarmin.requests)
     }
 
-    private fun createGarminSync(apiKey: String? = "test-key") = CreateGarminSyncAction(
+    @Test
+    fun `create does nothing while another sync runs`() {
+        // given
+        val runningGarminSync = RunningGarminSync().apply { start() }
+
+        // when
+        createGarminSyncAction(runningGarminSync = runningGarminSync).create()
+
+        // then
+        assertEquals(emptyList(), fakeGarmin.requests)
+        assertTrue(runningGarminSync.isRunning)
+    }
+
+    @Test
+    fun `createInBackground does nothing while another sync runs`() {
+        // given
+        val runningGarminSync = RunningGarminSync().apply { start() }
+
+        // when
+        createGarminSyncAction(runningGarminSync = runningGarminSync).createInBackground()
+
+        // then
+        assertEquals(emptyList(), fakeGarmin.requests)
+        assertTrue(runningGarminSync.isRunning)
+    }
+
+    @Test
+    fun `createInBackground does nothing without a key`() {
+        // given
+        val runningGarminSync = RunningGarminSync()
+
+        // when
+        createGarminSyncAction(apiKey = null, runningGarminSync = runningGarminSync).createInBackground()
+
+        // then
+        assertFalse(runningGarminSync.isRunning)
+        assertNull(garminSyncRepository.getLastSync())
+    }
+
+    @Test
+    fun `createInBackground refuses a second sync within five minutes, also after a failure`() {
+        // given
+        val runningGarminSync = RunningGarminSync()
+        val createGarminSyncAction = createGarminSyncAction(runningGarminSync = runningGarminSync)
+        fakeGarmin.failOn("/token", FakeAnswer(401))
+        createGarminSyncAction.createInBackground()
+        waitForEnd(runningGarminSync)
+
+        // when
+        val exception = assertFailsWith<GarminSyncTooSoonException> { createGarminSyncAction.createInBackground() }
+
+        // then
+        assertEquals("Wait 5 minutes between two manual syncs.", exception.message)
+        assertEquals(1, tokenRequestCount())
+        assertFalse(runningGarminSync.isRunning)
+    }
+
+    @Test
+    fun `createInBackground starts again after five minutes`() {
+        // given
+        val movingClock = MovingClock(clock.instant())
+        val runningGarminSync = RunningGarminSync()
+        val createGarminSyncAction = createGarminSyncAction(runningGarminSync = runningGarminSync, clock = movingClock)
+        fakeGarmin.failOn("/token", FakeAnswer(401))
+        createGarminSyncAction.createInBackground()
+        waitForEnd(runningGarminSync)
+        movingClock.instant += Duration.ofMinutes(5)
+
+        // when
+        createGarminSyncAction.createInBackground()
+
+        // then
+        waitForEnd(runningGarminSync)
+        assertEquals(2, tokenRequestCount())
+    }
+
+    private fun createGarminSync(apiKey: String? = "test-key") = createGarminSyncAction(apiKey).create()
+
+    private fun createGarminSyncAction(
+        apiKey: String? = "test-key",
+        runningGarminSync: RunningGarminSync = RunningGarminSync(),
+        clock: Clock = this.clock,
+    ) = CreateGarminSyncAction(
         athleteRepository,
         fakeGarmin.client(apiKey),
         garminActivityRepository,
         garminRecoveryRepository,
         garminSyncRepository,
+        runningGarminSync,
+        executorService,
         clock,
-    ).create()
+    )
+
+    private fun tokenRequestCount() = fakeGarmin.requests.count { "/token" in it }
+
+    private fun waitForEnd(runningGarminSync: RunningGarminSync) {
+        val deadline = System.nanoTime() + Duration.ofSeconds(10).toNanos()
+        while (runningGarminSync.isRunning) {
+            check(System.nanoTime() < deadline) { "The sync did not end." }
+            Thread.sleep(10)
+        }
+    }
 
     private fun addRecoveryDay(date: LocalDate) =
         fakeGarmin.addRecoveryDay(date, FakeGarmin.sleep(date), FakeGarmin.hrv(date), FakeGarmin.stats(date))

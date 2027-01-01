@@ -51,7 +51,8 @@ Five JSON endpoints in front of the engine. The shapes are fixed in
 | `GET /api/fitness?from=&to=`           | CTL / ATL / TSB per day, and the weekly 80/20 split             |
 | `GET /api/gates`                       | Gates S1–B3, the go / no-go call, this week's breaches          |
 | `POST /api/gates/{key}/confirmation`   | The athlete confirms a gate                                     |
-| `GET /api/garmin-sync`                 | The last Garmin sync, and why it failed                         |
+| `GET /api/garmin-sync`                 | The last Garmin sync, why it failed, and if one runs now        |
+| `POST /api/garmin-sync`                | Starts a sync in the background: 204, or 429 within 5 minutes   |
 | `DELETE /api/session`                  | Logs out: removes the session cookie                            |
 
 Every path under `/api` needs the session cookie, except the login. `/q/health` stays open.
@@ -60,7 +61,8 @@ which sets the cookie for the one allowed athlete. The design is in
 [ADR 0017](../docs/adr/0017-log-in-with-strava-only.md).
 
 `GarminSyncJob` reads new activities and recovery days from Garmin at 07:30, 10:30 and 21:30, Warsaw time
-([ADR 0019](../docs/adr/0019-sync-garmin-inside-the-app-with-the-personal-api.md)).
+([ADR 0019](../docs/adr/0019-sync-garmin-inside-the-app-with-the-personal-api.md)). The **Sync now** button
+starts the same sync by hand. Only one sync runs at a time.
 
 TSS is computed on every read, from the thresholds in `athletes`.
 

@@ -29,6 +29,8 @@ Five endpoints under `/api`. Each calls exactly one use case.
 `GET` and `POST /api/weeks/{monday}/sessions`.
 [ADR 0016](0016-give-a-daily-go-or-no-go-for-the-planned-session.md) adds `sessions` to `GET /api/today`.
 [ADR 0019](0019-sync-garmin-inside-the-app-with-the-personal-api.md) adds `GET /api/garmin-sync`.
+`POST /api/garmin-sync` starts that sync by hand. It answers 204 and the sync runs in the background:
+`running` in the `GET` is `true` until it ends. A second manual sync within five minutes gets 429.
 
 ### Rules for every endpoint
 

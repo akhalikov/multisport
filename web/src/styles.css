@@ -120,6 +120,12 @@ input {
   gap: 1rem;
 }
 
+.garmin-sync {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
 .garmin-sync a {
   color: inherit;
 }

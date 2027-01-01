@@ -1,27 +1,79 @@
-import { api, type GarminSync } from './api'
+import { useContext, useEffect, useRef, useState } from 'react'
+import { api, NotLoggedInError, type GarminSync } from './api'
 import { formatDayTime } from './format'
-import { useLoad } from './useLoad'
+import { NotLoggedInContext, useLoad } from './useLoad'
 
 const GARMIN_KEY_PAGE = 'https://connect.garmin.com/app/settings/personalApiToken'
+const RUNNING_RELOAD_MS = 3000
 
-export function GarminSyncStatus() {
-  const { data: garminSync, error } = useLoad(() => api.getGarminSync(), [])
+export function GarminSyncStatus({ onSynced }: { onSynced: () => void }) {
+  const onNotLoggedIn = useContext(NotLoggedInContext)
+  const { data: garminSync, error, reload } = useLoad(() => api.getGarminSync(), [])
+  const [isStarting, setIsStarting] = useState(false)
+  const [startError, setStartError] = useState<string | null>(null)
+  const shownSync = useRef<GarminSync | null>(null)
 
-  if (garminSync?.enabled && garminSync.lastFailure === 'KEY_REFUSED') {
-    return (
-      <p className="small garmin-sync">
-        Garmin refused the key. <a href={GARMIN_KEY_PAGE}>Create a new one.</a>
-      </p>
-    )
+  useEffect(() => {
+    if (!garminSync) return
+    if (shownSync.current && shownSync.current.lastSyncAt !== garminSync.lastSyncAt) onSynced()
+    shownSync.current = garminSync
+  }, [garminSync, onSynced])
+
+  const isRunning = garminSync?.running ?? false
+  useEffect(() => {
+    if (!isRunning) return
+    const timer = setInterval(reload, RUNNING_RELOAD_MS)
+    return () => clearInterval(timer)
+  }, [isRunning, reload])
+
+  async function startSync() {
+    setIsStarting(true)
+    setStartError(null)
+    try {
+      await api.createGarminSync()
+      reload()
+    } catch (caught) {
+      if (caught instanceof NotLoggedInError) onNotLoggedIn()
+      else setStartError(caught instanceof Error ? caught.message : 'The sync did not start.')
+    } finally {
+      setIsStarting(false)
+    }
   }
-  const message = garminSync ? messageOf(garminSync) : error && 'The Garmin sync status did not load.'
-  return message ? <p className="small muted garmin-sync">{message}</p> : null
+
+  if (!garminSync) return error ? <p className="small muted">The Garmin sync status did not load.</p> : null
+
+  return (
+    <div className="garmin-sync">
+      {startError && (
+        <p className="small" role="alert">
+          {startError}
+        </p>
+      )}
+      <p className="small muted" role="status">
+        <SyncMessage garminSync={garminSync} />
+      </p>
+      {garminSync.enabled && (
+        <button type="button" className="button" onClick={startSync} disabled={isStarting || isRunning}>
+          Sync now
+        </button>
+      )}
+    </div>
+  )
 }
 
-function messageOf({ enabled, lastSyncAt, lastFailure, lastSuccessAt }: GarminSync): string {
+function SyncMessage({ garminSync }: { garminSync: GarminSync }) {
+  const { enabled, running, lastSyncAt, lastFailure, lastSuccessAt } = garminSync
   if (!enabled) return 'Garmin sync is off: the app has no key.'
+  if (running) return 'Garmin is syncing…'
   if (!lastSyncAt) return 'Garmin has not synced yet.'
   if (!lastFailure) return `Garmin synced ${formatDayTime(lastSyncAt)}`
+  if (lastFailure === 'KEY_REFUSED') {
+    return (
+      <>
+        Garmin refused the key. <a href={GARMIN_KEY_PAGE}>Create a new one.</a>
+      </>
+    )
+  }
   const failed = `Garmin sync failed ${formatDayTime(lastSyncAt)}.`
   return lastSuccessAt ? `${failed} Last good sync: ${formatDayTime(lastSuccessAt)}.` : failed
 }

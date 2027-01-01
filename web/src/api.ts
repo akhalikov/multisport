@@ -182,6 +182,7 @@ export interface WeekSessions {
 
 export interface GarminSync {
   enabled: boolean
+  running: boolean
   lastSyncAt: string | null
   lastFailure: 'KEY_REFUSED' | 'TOO_MANY_REQUESTS' | 'GARMIN_UNAVAILABLE' | 'UNEXPECTED' | null
   lastSuccessAt: string | null
@@ -232,6 +233,7 @@ export const api = {
   getGates: () => request<Gates>('/api/gates'),
   getWeekSessions: (monday: string) => request<WeekSessions>(`/api/weeks/${monday}/sessions`),
   getGarminSync: () => request<GarminSync>('/api/garmin-sync'),
+  createGarminSync: () => request<void>('/api/garmin-sync', { method: 'POST' }),
   createGateConfirmation: (gateKey: string) =>
     request<GateConfirmation>(`/api/gates/${encodeURIComponent(gateKey)}/confirmation`, { method: 'POST' }),
   deleteSession: () => request<void>('/api/session', { method: 'DELETE' }),

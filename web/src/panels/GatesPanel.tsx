@@ -16,8 +16,8 @@ const DECISION_LABEL: Record<Gates['goNoGo']['decision'], string> = {
   DEFER: 'Defer the race',
 }
 
-export function GatesPanel() {
-  const { data: gates, error, isLoading, reload } = useLoad(() => api.getGates(), [])
+export function GatesPanel({ syncCount }: { syncCount: number }) {
+  const { data: gates, error, isLoading, reload } = useLoad(() => api.getGates(), [syncCount])
 
   return (
     <section className="stack" aria-labelledby="gates">

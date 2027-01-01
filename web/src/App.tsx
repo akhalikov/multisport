@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { api } from './api'
 import { LoadState } from './components'
 import { addDays, formatDayLong, mondayOf, toIsoDate } from './format'
@@ -30,10 +30,12 @@ function Dashboard() {
   const [legsSore, setLegsSore] = useState<boolean | undefined>(undefined)
   const today = toIsoDate(new Date())
   const [selectedDay, setSelectedDay] = useState(today)
+  const [syncCount, setSyncCount] = useState(0)
+  const onSynced = useCallback(() => setSyncCount((count) => count + 1), [])
   const from = addDays(today, -rangeDays)
-  const todayLoad = useLoad(() => api.getToday(legsSore), [legsSore])
-  const weekLoad = useLoad(() => api.getWeekSessions(mondayOf(today)), [today])
-  const fitnessLoad = useLoad(() => api.getFitness(from, today), [from, today])
+  const todayLoad = useLoad(() => api.getToday(legsSore), [legsSore, syncCount])
+  const weekLoad = useLoad(() => api.getWeekSessions(mondayOf(today)), [today, syncCount])
+  const fitnessLoad = useLoad(() => api.getFitness(from, today), [from, today, syncCount])
   const fitness = fitnessLoad.data
 
   return (
@@ -41,7 +43,7 @@ function Dashboard() {
       <header className="dashboard-header">
         <h1>Multisport</h1>
         <div className="header-side">
-          <GarminSyncStatus />
+          <GarminSyncStatus onSynced={onSynced} />
           <p className="muted">{formatDayLong(today)}</p>
           <LogoutButton />
         </div>
@@ -97,7 +99,7 @@ function Dashboard() {
       </section>
 
       <div className="area-gates">
-        <GatesPanel />
+        <GatesPanel syncCount={syncCount} />
       </div>
     </div>
   )

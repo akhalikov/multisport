@@ -1,6 +1,7 @@
 package multisport.infrastructure.inbound
 
 import jakarta.ws.rs.core.Response.Status
+import multisport.application.GarminSyncTooSoonException
 import multisport.application.GateAlreadyConfirmedException
 import multisport.application.GateNotFoundException
 import multisport.application.InvalidDateRangeException
@@ -18,6 +19,7 @@ class UseCaseExceptionMapper {
             is GateAlreadyConfirmedException -> Status.CONFLICT
             is InvalidDateRangeException -> Status.BAD_REQUEST
             is InvalidWeekException -> Status.BAD_REQUEST
+            is GarminSyncTooSoonException -> Status.TOO_MANY_REQUESTS
         }
         return RestResponse.status(status, ErrorResponse(exception.message))
     }
