@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { api } from './api'
+import { api, type TimeOff } from './api'
 import { LoadState } from './components'
 import { addDays, formatDayLong, mondayOf, toIsoDate } from './format'
 import { GarminSyncStatus } from './GarminSyncStatus'
@@ -9,8 +9,10 @@ import { FitnessCharts, IntensityWeeks, RangeButtons } from './panels/FitnessPan
 import { GatesPanel } from './panels/GatesPanel'
 import { SeasonPanel } from './panels/SeasonPanel'
 import { SessionPanel } from './panels/SessionPanel'
+import { TimeOffPanel } from './panels/TimeOffPanel'
 import { LoadFigures, TodayPanel } from './panels/TodayPanel'
 import { WeekPanel } from './panels/WeekPanel'
+import { TimeOffForm } from './TimeOffForm'
 import { NotLoggedInContext, useLoad } from './useLoad'
 
 export function App() {
@@ -36,7 +38,16 @@ function Dashboard() {
   const todayLoad = useLoad(() => api.getToday(legsSore), [legsSore, syncCount])
   const weekLoad = useLoad(() => api.getWeekSessions(mondayOf(today)), [today, syncCount])
   const fitnessLoad = useLoad(() => api.getFitness(from, today), [from, today, syncCount])
+  const timeOffLoad = useLoad(() => api.getTimeOff(), [])
+  const [timeOffForm, setTimeOffForm] = useState<{ period: TimeOff | null } | null>(null)
+  const timeOff = timeOffLoad.data ?? []
   const fitness = fitnessLoad.data
+
+  function onTimeOffChanged() {
+    setTimeOffForm(null)
+    timeOffLoad.reload()
+    todayLoad.reload()
+  }
 
   return (
     <div className="dashboard">
@@ -50,7 +61,15 @@ function Dashboard() {
       </header>
 
       <div className="area-today">
-        <TodayPanel todayLoad={todayLoad} legsSore={legsSore} onLegsSore={setLegsSore} />
+        <TodayPanel
+          todayLoad={todayLoad}
+          legsSore={legsSore}
+          onLegsSore={setLegsSore}
+          timeOff={timeOff}
+          onAddTimeOff={() => setTimeOffForm({ period: null })}
+          onEditTimeOff={(period) => setTimeOffForm({ period })}
+          onTimeOffChanged={onTimeOffChanged}
+        />
       </div>
 
       <div className="area-session">
@@ -64,7 +83,7 @@ function Dashboard() {
       </div>
 
       <div className="area-week">
-        <WeekPanel weekLoad={weekLoad} today={today} selectedDay={selectedDay} onSelectDay={setSelectedDay} />
+        <WeekPanel weekLoad={weekLoad} today={today} selectedDay={selectedDay} onSelectDay={setSelectedDay} timeOff={timeOff} />
       </div>
 
       <section className="area-fitness stack" aria-labelledby="fitness">
@@ -78,9 +97,16 @@ function Dashboard() {
         <LoadState isLoading={fitnessLoad.isLoading && !fitness} error={fitnessLoad.error} onRetry={fitnessLoad.reload} />
         {fitness && (
           <div style={{ opacity: fitnessLoad.isLoading ? 0.55 : 1 }}>
-            <FitnessCharts fitness={fitness} />
+            <FitnessCharts fitness={fitness} timeOff={timeOff} />
           </div>
         )}
+        <TimeOffPanel
+          timeOffLoad={timeOffLoad}
+          today={today}
+          onAdd={() => setTimeOffForm({ period: null })}
+          onEdit={(period) => setTimeOffForm({ period })}
+          onChanged={onTimeOffChanged}
+        />
       </section>
 
       <div className="area-season">
@@ -101,6 +127,10 @@ function Dashboard() {
       <div className="area-gates">
         <GatesPanel syncCount={syncCount} />
       </div>
+
+      {timeOffForm && (
+        <TimeOffForm period={timeOffForm.period} today={today} onSaved={onTimeOffChanged} onClose={() => setTimeOffForm(null)} />
+      )}
     </div>
   )
 }

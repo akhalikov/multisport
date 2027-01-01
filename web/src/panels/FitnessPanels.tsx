@@ -1,4 +1,4 @@
-import type { Fitness, IntensityWeek } from '../api'
+import type { Fitness, IntensityWeek, TimeOff } from '../api'
 import { formatDayShort, formatHours, formatNumber, formatPercent } from '../format'
 import { LineChart } from '../LineChart'
 
@@ -27,7 +27,7 @@ export function RangeButtons({ rangeDays, onChange }: { rangeDays: number; onCha
   )
 }
 
-export function FitnessCharts({ fitness }: { fitness: Fitness }) {
+export function FitnessCharts({ fitness, timeOff }: { fitness: Fitness; timeOff: TimeOff[] }) {
   const dates = fitness.days.map((day) => day.date)
   return (
     <div className="stack">
@@ -41,6 +41,7 @@ export function FitnessCharts({ fitness }: { fitness: Fitness }) {
             { label: 'Fitness', color: 'var(--ctl)', values: fitness.days.map((day) => day.ctl) },
             { label: 'Fatigue', color: 'var(--atl)', values: fitness.days.map((day) => day.atl) },
           ]}
+          timeOff={timeOff}
         />
         <ul className="legend">
           <li>
@@ -61,6 +62,7 @@ export function FitnessCharts({ fitness }: { fitness: Fitness }) {
           dates={dates}
           series={[{ label: 'Form', color: 'var(--ink)', values: fitness.days.map((day) => day.tsb) }]}
           showZero
+          timeOff={timeOff}
         />
       </div>
       <details>

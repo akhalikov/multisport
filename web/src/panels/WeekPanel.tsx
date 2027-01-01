@@ -1,8 +1,9 @@
-import type { PlannedSession, WeekSessions, WeekType } from '../api'
+import type { PlannedSession, TimeOff, WeekSessions, WeekType } from '../api'
 import { LoadState, SportBar, SportLegend } from '../components'
 import type { Load } from '../useLoad'
 import { addDays, formatDayShort, formatDuration, formatHours, formatWeekday } from '../format'
 import { KIND_TAG, SPORT, sportWord } from '../sessions'
+import { TIME_OFF_WORD, timeOffOn } from '../timeOff'
 
 const WEEK_TYPE: Record<WeekType, string> = {
   LOAD: 'Load week',
@@ -16,11 +17,13 @@ export function WeekPanel({
   today,
   selectedDay,
   onSelectDay,
+  timeOff,
 }: {
   weekLoad: Load<WeekSessions>
   today: string
   selectedDay: string
   onSelectDay: (day: string) => void
+  timeOff: TimeOff[]
 }) {
   const week = weekLoad.data
   return (
@@ -29,7 +32,7 @@ export function WeekPanel({
         This week
       </h2>
       <LoadState isLoading={weekLoad.isLoading && !week} error={weekLoad.error} onRetry={weekLoad.reload} />
-      {week && <WeekContent week={week} today={today} selectedDay={selectedDay} onSelectDay={onSelectDay} />}
+      {week && <WeekContent week={week} today={today} selectedDay={selectedDay} onSelectDay={onSelectDay} timeOff={timeOff} />}
     </section>
   )
 }
@@ -39,11 +42,13 @@ function WeekContent({
   today,
   selectedDay,
   onSelectDay,
+  timeOff,
 }: {
   week: WeekSessions
   today: string
   selectedDay: string
   onSelectDay: (day: string) => void
+  timeOff: TimeOff[]
 }) {
   const days = [0, 1, 2, 3, 4, 5, 6].map((offset) => addDays(week.weekStart, offset))
 
@@ -65,6 +70,7 @@ function WeekContent({
             isSelected={day === selectedDay}
             onSelect={() => onSelectDay(day)}
             sessions={week.sessions.filter((session) => session.date === day)}
+            timeOff={timeOffOn(day, timeOff, today)}
           />
         ))}
       </ol>
@@ -93,6 +99,7 @@ function DayColumn({
   isSelected,
   onSelect,
   sessions,
+  timeOff,
 }: {
   day: string
   isToday: boolean
@@ -100,13 +107,19 @@ function DayColumn({
   isSelected: boolean
   onSelect: () => void
   sessions: PlannedSession[]
+  timeOff: TimeOff[]
 }) {
   return (
-    <li className={`week-day${isToday ? ' today' : ''}${isPast ? ' past' : ''}`} aria-label={`${formatWeekday(day)} ${formatDayShort(day)}`}>
+    <li className={`week-day${isToday ? ' today' : ''}${isPast ? ' past' : ''}${timeOff.length > 0 ? ' time-off' : ''}`} aria-label={`${formatWeekday(day)} ${formatDayShort(day)}`}>
       <button className="week-day-button" aria-pressed={isSelected} onClick={onSelect}>
         <span className="week-day-name">
           {formatWeekday(day)} <span className="muted small">{formatDayShort(day)}</span>
           {isToday && <span className="tag">Today</span>}
+          {timeOff.map((period) => (
+            <span key={period.id} className="tag">
+              {TIME_OFF_WORD[period.type]}
+            </span>
+          ))}
         </span>
         {sessions.length === 0 && <span className="muted small">Rest</span>}
         {sessions.map((session, index) => (

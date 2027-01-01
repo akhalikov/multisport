@@ -6,6 +6,7 @@ const BLAZE_CLASS: Record<Verdict, string> = {
   EASY: 'easy',
   REST: 'rest',
   INSUFFICIENT_DATA: 'no-data',
+  TIME_OFF: 'no-data',
 }
 
 const VERDICT_WORD: Record<Verdict, string> = {
@@ -13,6 +14,7 @@ const VERDICT_WORD: Record<Verdict, string> = {
   EASY: 'Easy',
   REST: 'Rest',
   INSUFFICIENT_DATA: 'No call yet',
+  TIME_OFF: 'Off',
 }
 
 // A Polish trail blaze: white, colour, white. The word on it carries the meaning, not the colour.

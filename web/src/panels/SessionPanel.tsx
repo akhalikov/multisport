@@ -10,6 +10,7 @@ const CALL_WORD: Record<Call, string> = {
   MOVE: 'Move it',
   NO_GO: 'No-go',
   NO_CALL: 'No call',
+  OFF: 'Off',
 }
 
 export function SessionPanel({
@@ -80,6 +81,7 @@ function CallLine({ call }: { call: TodaySession }) {
     MOVE: 'Readiness says easy. A test on tired legs is worse than no test: move it to another day.',
     NO_GO: `Readiness says rest. ${swap?.title ?? 'Rest'}.`,
     NO_CALL: 'Not enough data. Go by feel.',
+    OFF: 'Time off. The plan stays as the coach wrote it.',
   }
   return (
     <p className="call-line">

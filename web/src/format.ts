@@ -12,6 +12,11 @@ export function formatDayShort(isoDate: string): string {
   return parseDate(isoDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 }
 
+export function formatDayWithYear(isoDate: string, today: string): string {
+  const [year] = isoDate.split('-')
+  return today.startsWith(year) ? formatDayShort(isoDate) : `${formatDayShort(isoDate)} ${year}`
+}
+
 export function formatMonth(isoMonth: string): string {
   return parseDate(isoMonth).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })
 }
@@ -38,6 +43,10 @@ export function addDays(isoDate: string, days: number): string {
   const date = parseDate(isoDate)
   date.setDate(date.getDate() + days)
   return toIsoDate(date)
+}
+
+export function daysBetween(fromDate: string, toDate: string): number {
+  return Math.round((parseDate(toDate).getTime() - parseDate(fromDate).getTime()) / 86_400_000)
 }
 
 export function toIsoDate(date: Date): string {

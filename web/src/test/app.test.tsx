@@ -29,6 +29,7 @@ const dashboardRoutes = {
   'GET /api/gates': () => json(200, gates),
   'GET /api/garmin-sync': () => json(200, garminSync),
   'GET /api/weeks/2026-12-07/sessions': () => json(200, week),
+  'GET /api/time-off': () => json(200, []),
 }
 
 const loggedOutRoutes = Object.fromEntries(
@@ -383,7 +384,7 @@ describe('This week', () => {
 describe('Fitness', () => {
   it('draws both charts from the fitness data', () => {
     // when
-    render(<FitnessCharts fitness={fitness as never} />)
+    render(<FitnessCharts fitness={fitness as never} timeOff={[]} />)
 
     // then
     expect(screen.getByRole('img', { name: /Fitness and fatigue/ })).toBeInTheDocument()
