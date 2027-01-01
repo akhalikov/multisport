@@ -3,7 +3,7 @@ import { NotLoggedInError } from './api'
 
 export const NotLoggedInContext = createContext<() => void>(() => {})
 
-interface Load<T> {
+export interface Load<T> {
   data: T | null
   error: string | null
   isLoading: boolean

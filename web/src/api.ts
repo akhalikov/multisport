@@ -2,6 +2,14 @@
 
 export type Verdict = 'GO' | 'EASY' | 'REST' | 'INSUFFICIENT_DATA'
 
+export type Call = 'GO' | 'GO_EASY' | 'MOVE' | 'NO_GO' | 'NO_CALL'
+
+export interface TodaySession {
+  session: PlannedSession
+  call: Call
+  swap: PlannedSession | null
+}
+
 export interface Today {
   date: string
   verdict: Verdict
@@ -10,6 +18,7 @@ export interface Today {
   chronicWeeklyTss: number | null
   tsb: number | null
   reasons: string[]
+  sessions: TodaySession[]
 }
 
 export type WeekType = 'LOAD' | 'RECOVERY' | 'TAPER' | 'RACE'
