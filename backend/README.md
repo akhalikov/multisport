@@ -47,7 +47,8 @@ Five JSON endpoints in front of the engine. The shapes are fixed in
 | Endpoint                               | Answer                                                          |
 |----------------------------------------|-----------------------------------------------------------------|
 | `GET /api/today?legsSore=`             | Readiness: go / easy / rest, with reasons                       |
-| `GET /api/season`                      | The planned weeks, and what the validator found                 |
+| `GET /api/athlete`                     | The name and the training streak                                |
+| `GET /api/season`                      | The planned weeks, the goals, and what the validator found      |
 | `GET /api/fitness?from=&to=`           | CTL / ATL / TSB per day, and the weekly 80/20 split             |
 | `GET /api/gates`                       | Gates S1–B3, the go / no-go call, this week's breaches          |
 | `POST /api/gates/{key}/confirmation`   | The athlete confirms a gate                                     |

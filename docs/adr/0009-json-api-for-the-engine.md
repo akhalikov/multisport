@@ -33,6 +33,8 @@ Five endpoints under `/api`. Each calls exactly one use case.
 `running` in the `GET` is `true` until it ends. A second manual sync within five minutes gets 429.
 [ADR 0020](0020-register-time-off.md) adds `GET` and `POST /api/time-off`, and `PUT` and `DELETE /api/time-off/{id}`.
 `GET /api/today` can answer the verdict `TIME_OFF`, and the call `OFF` for each session.
+[ADR 0021](0021-split-the-dashboard-into-pages-with-a-side-menu.md) adds `GET /api/athlete` and `goals` to
+`GET /api/season`. It also gives the gates and goals plain titles, so the texts below are older.
 
 ### Rules for every endpoint
 
