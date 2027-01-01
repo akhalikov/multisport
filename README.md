@@ -32,7 +32,7 @@ One Docker image serves the dashboard and the API from one origin, on Railway
 Needs JDK 21, Node 22 and Docker.
 
 ```bash
-cd backend && ./gradlew quarkusDev     # API on :8080; Dev Services starts Postgres; needs APP_PASSWORD in backend/.env
+cd backend && ./gradlew quarkusDev     # API on :8080; Dev Services starts Postgres; needs the login settings in backend/.env (backend/README.md)
 cd web && npm install && npm run dev   # dashboard on :5173, proxies /api to :8080
 ```
 
