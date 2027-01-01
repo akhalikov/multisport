@@ -1,19 +1,18 @@
 import { useCallback, useState } from 'react'
 import { api, type TimeOff } from './api'
-import { LoadState } from './components'
-import { addDays, formatDayLong, mondayOf, toIsoDate } from './format'
-import { GarminSyncStatus } from './GarminSyncStatus'
+import { formatDayLong, mondayOf, toIsoDate } from './format'
+import { Icon } from './icons'
 import { LoginScreen } from './LoginScreen'
-import { LogoutButton } from './LogoutButton'
-import { TimeOffForm } from './TimeOffForm'
-import { FitnessCharts, IntensityWeeks, RangeButtons } from './panels/FitnessPanels'
-import { GatesPanel } from './panels/GatesPanel'
-import { SeasonPanel } from './panels/SeasonPanel'
+import { Menu, useMenuOpen } from './Menu'
+import { FitnessPage } from './pages/FitnessPage'
+import { GoalsPage } from './pages/GoalsPage'
+import { PAGES, usePage } from './pages/pages'
+import { PlanPage } from './pages/PlanPage'
 import { SessionPanel } from './panels/SessionPanel'
 import { TimeOffPanel } from './panels/TimeOffPanel'
-import { LoadFigures, TodayPanel } from './panels/TodayPanel'
+import { TodayPanel } from './panels/TodayPanel'
 import { WeekPanel } from './panels/WeekPanel'
-import { ThemeButton } from './ThemeButton'
+import { TimeOffForm } from './TimeOffForm'
 import { NotLoggedInContext, useLoad } from './useLoad'
 
 export function App() {
@@ -29,106 +28,75 @@ export function App() {
 }
 
 function Dashboard() {
-  const [rangeDays, setRangeDays] = useState(91)
+  const page = usePage()
+  const { isOpen, toggleMenu } = useMenuOpen()
   const [legsSore, setLegsSore] = useState<boolean | undefined>(undefined)
   const today = toIsoDate(new Date())
   const [selectedDay, setSelectedDay] = useState(today)
   const [syncCount, setSyncCount] = useState(0)
+  const [timeOffChangeCount, setTimeOffChangeCount] = useState(0)
   const onSynced = useCallback(() => setSyncCount((count) => count + 1), [])
-  const from = addDays(today, -rangeDays)
-  const todayLoad = useLoad(() => api.getToday(legsSore), [legsSore, syncCount])
+  const todayLoad = useLoad(() => api.getToday(legsSore), [legsSore, syncCount, timeOffChangeCount])
   const weekLoad = useLoad(() => api.getWeekSessions(mondayOf(today)), [today, syncCount])
-  const fitnessLoad = useLoad(() => api.getFitness(from, today), [from, today, syncCount])
-  const timeOffLoad = useLoad(() => api.getTimeOff(), [])
+  const timeOffLoad = useLoad(() => api.getTimeOff(), [timeOffChangeCount])
   const [timeOffForm, setTimeOffForm] = useState<{ period: TimeOff | null } | null>(null)
   const timeOff = timeOffLoad.data ?? []
-  const fitness = fitnessLoad.data
 
   function onTimeOffChanged() {
     setTimeOffForm(null)
-    timeOffLoad.reload()
-    todayLoad.reload()
+    setTimeOffChangeCount((count) => count + 1)
   }
 
   return (
     <div className="dashboard">
-      <header className="dashboard-header">
-        <h1>Multisport</h1>
-        <div className="header-side">
-          <GarminSyncStatus onSynced={onSynced} />
+      <Menu page={page} isOpen={isOpen} changeCount={syncCount + timeOffChangeCount} onSynced={onSynced} />
+      <main>
+        <header className="page-header">
+          <button className="menu-toggle" aria-label={isOpen ? 'Collapse the menu' : 'Open the menu'} aria-expanded={isOpen} onClick={toggleMenu}>
+            <Icon name="menu" />
+          </button>
+          <h1>{PAGES.find(({ key }) => key === page)?.label}</h1>
           <p className="muted">{formatDayLong(today)}</p>
-          <ThemeButton />
-          <LogoutButton />
-        </div>
-      </header>
+        </header>
 
-      <div className="area-today">
-        <TodayPanel
-          todayLoad={todayLoad}
-          legsSore={legsSore}
-          onLegsSore={setLegsSore}
-          timeOff={timeOff}
-          onAddTimeOff={() => setTimeOffForm({ period: null })}
-          onEditTimeOff={(period) => setTimeOffForm({ period })}
-          onTimeOffChanged={onTimeOffChanged}
-        />
-      </div>
-
-      <div className="area-session">
-        <SessionPanel
-          day={selectedDay}
-          today={today}
-          weekLoad={weekLoad}
-          todayLoad={todayLoad}
-          onBackToToday={() => setSelectedDay(today)}
-        />
-      </div>
-
-      <div className="area-week">
-        <WeekPanel weekLoad={weekLoad} today={today} selectedDay={selectedDay} onSelectDay={setSelectedDay} timeOff={timeOff} />
-      </div>
-
-      <section className="area-fitness stack" aria-labelledby="fitness">
-        <div className="section-head">
-          <h2 id="fitness" className="section-title">
-            Fitness
-          </h2>
-          <RangeButtons rangeDays={rangeDays} onChange={setRangeDays} />
-        </div>
-        {todayLoad.data && <LoadFigures today={todayLoad.data} />}
-        <LoadState isLoading={fitnessLoad.isLoading && !fitness} error={fitnessLoad.error} onRetry={fitnessLoad.reload} />
-        {fitness && (
-          <div style={{ opacity: fitnessLoad.isLoading ? 0.55 : 1 }}>
-            <FitnessCharts fitness={fitness} timeOff={timeOff} />
+        {page === 'today' && (
+          <div className="page today-page">
+            <TodayPanel
+              todayLoad={todayLoad}
+              legsSore={legsSore}
+              onLegsSore={setLegsSore}
+              timeOff={timeOff}
+              onAddTimeOff={() => setTimeOffForm({ period: null })}
+              onEditTimeOff={(period) => setTimeOffForm({ period })}
+              onTimeOffChanged={onTimeOffChanged}
+            />
+            <SessionPanel
+              day={selectedDay}
+              today={today}
+              weekLoad={weekLoad}
+              todayLoad={todayLoad}
+              onBackToToday={() => setSelectedDay(today)}
+            />
+            <div className="area-week">
+              <WeekPanel weekLoad={weekLoad} today={today} selectedDay={selectedDay} onSelectDay={setSelectedDay} timeOff={timeOff} />
+            </div>
           </div>
         )}
-        <TimeOffPanel
-          timeOffLoad={timeOffLoad}
-          today={today}
-          onAdd={() => setTimeOffForm({ period: null })}
-          onEdit={(period) => setTimeOffForm({ period })}
-          onChanged={onTimeOffChanged}
-        />
-      </section>
-
-      <div className="area-season">
-        <SeasonPanel />
-      </div>
-
-      <section className="area-intensity stack" aria-labelledby="intensity">
-        <h2 id="intensity" className="section-title">
-          Easy vs hard, by week
-        </h2>
-        {fitness && (
-          <div style={{ opacity: fitnessLoad.isLoading ? 0.55 : 1 }}>
-            <IntensityWeeks fitness={fitness} />
+        {page === 'plan' && <PlanPage today={today} timeOff={timeOff} syncCount={syncCount} />}
+        {page === 'fitness' && <FitnessPage today={today} readiness={todayLoad.data} timeOff={timeOff} syncCount={syncCount} />}
+        {page === 'goals' && <GoalsPage today={today} syncCount={syncCount} />}
+        {page === 'time-off' && (
+          <div className="page">
+            <TimeOffPanel
+              timeOffLoad={timeOffLoad}
+              today={today}
+              onAdd={() => setTimeOffForm({ period: null })}
+              onEdit={(period) => setTimeOffForm({ period })}
+              onChanged={onTimeOffChanged}
+            />
           </div>
         )}
-      </section>
-
-      <div className="area-gates">
-        <GatesPanel syncCount={syncCount} />
-      </div>
+      </main>
 
       {timeOffForm && (
         <TimeOffForm period={timeOffForm.period} today={today} onSaved={onTimeOffChanged} onClose={() => setTimeOffForm(null)} />

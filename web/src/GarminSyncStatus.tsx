@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef, useState } from 'react'
 import { api, NotLoggedInError, type GarminSync } from './api'
 import { formatDayTime } from './format'
+import { Icon } from './icons'
 import { NotLoggedInContext, useLoad } from './useLoad'
 
 const GARMIN_KEY_PAGE = 'https://connect.garmin.com/app/settings/personalApiToken'
@@ -40,22 +41,26 @@ export function GarminSyncStatus({ onSynced }: { onSynced: () => void }) {
     }
   }
 
-  if (!garminSync) return error ? <p className="small muted">The Garmin sync status did not load.</p> : null
+  if (!garminSync) return error ? <p className="menu-status small muted">The Garmin sync status did not load.</p> : null
+
+  const tip = isRunning ? 'Garmin is syncing' : garminSync.lastFailure ? 'Garmin sync failed. Open the menu to see why.' : 'Sync now'
 
   return (
-    <div className="garmin-sync">
-      {startError && (
-        <p className="small" role="alert">
-          {startError}
-        </p>
+    <div>
+      {garminSync.enabled && (
+        <button type="button" className="menu-item" onClick={startSync} disabled={isStarting || isRunning} data-tip={tip}>
+          <Icon name="sync" />
+          {garminSync.lastFailure && !isRunning && <span className="menu-mark" aria-hidden="true" />}
+          <span className="menu-label">Sync now</span>
+        </button>
       )}
-      <p className="small muted" role="status">
+      <p className="menu-status small muted" role="status">
         <SyncMessage garminSync={garminSync} />
       </p>
-      {garminSync.enabled && (
-        <button type="button" className="button" onClick={startSync} disabled={isStarting || isRunning}>
-          Sync now
-        </button>
+      {startError && (
+        <p className="menu-message small" role="alert">
+          {startError}
+        </p>
       )}
     </div>
   )

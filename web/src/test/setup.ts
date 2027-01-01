@@ -3,9 +3,10 @@ import { cleanup } from '@testing-library/react'
 import { afterEach, beforeEach, vi } from 'vitest'
 import { mockSystemTheme } from './mockSystemTheme'
 
-// jsdom has no matchMedia.
+// jsdom has no matchMedia and no scrollTo.
 beforeEach(() => {
   vi.stubGlobal('matchMedia', mockSystemTheme('light').matchMedia)
+  vi.stubGlobal('scrollTo', vi.fn())
 })
 
 afterEach(() => {

@@ -1,4 +1,4 @@
-// Shapes from ADR 0009 (the engine API) and ADR 0017 and 0018 (login and logout) and ADR 0019 (Garmin sync) and ADR 0020 (time off).
+// Shapes from ADR 0009 (the engine API) and ADR 0017 and 0018 (login and logout) and ADR 0019 (Garmin sync) and ADR 0020 (time off) and ADR 0021 (athlete and goals).
 
 export type Verdict = 'GO' | 'EASY' | 'REST' | 'INSUFFICIENT_DATA' | 'TIME_OFF'
 
@@ -51,10 +51,19 @@ export interface Finding {
   message: string
 }
 
+export interface Goal {
+  key: string
+  name: string
+  date: string
+  dateIsExact: boolean
+  priority: 'A' | 'B'
+}
+
 export interface Season {
   weeks: SeasonWeek[]
   assumptions: string[]
   findings: Finding[]
+  goals: Goal[]
 }
 
 export interface FitnessDay {
@@ -202,6 +211,11 @@ export interface TimeOff extends NewTimeOff {
   allowsTraining: boolean
 }
 
+export interface Athlete {
+  name: string
+  streak: { weeks: number; paused: boolean }
+}
+
 export class NotLoggedInError extends Error {}
 
 export class ApiError extends Error {
@@ -241,6 +255,7 @@ function query(params: Record<string, string | boolean | undefined>): string {
 }
 
 export const api = {
+  getAthlete: () => request<Athlete>('/api/athlete'),
   getToday: (legsSore?: boolean) => request<Today>(`/api/today${query({ legsSore })}`),
   getSeason: () => request<Season>('/api/season'),
   getFitness: (from?: string, to?: string) => request<Fitness>(`/api/fitness${query({ from, to })}`),

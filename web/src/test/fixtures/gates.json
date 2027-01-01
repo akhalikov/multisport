@@ -2,7 +2,7 @@
  "gates": [
   {
    "key": "S1",
-   "title": "400 m continuous crawl, pool",
+   "title": "Swim 400 m of crawl without a stop",
    "state": "CANDIDATE",
    "evidence": "2026-11-12: 450 m swim \u2014 stops cannot be checked from the data. Confirm if it was continuous.",
    "activityIds": [
@@ -14,7 +14,7 @@
   },
   {
    "key": "S2",
-   "title": "1,000 m continuous crawl, pool",
+   "title": "Swim 1,000 m of crawl without a stop",
    "state": "OPEN",
    "evidence": null,
    "activityIds": [],
@@ -24,7 +24,7 @@
   },
   {
    "key": "T1",
-   "title": "Sprint triathlon finish",
+   "title": "Finish a sprint triathlon",
    "state": "OPEN",
    "evidence": null,
    "activityIds": [],
@@ -34,7 +34,7 @@
   },
   {
    "key": "B1",
-   "title": "Brick: 30 km bike + 5 km run",
+   "title": "Ride 30 km, then run 5 km straight after",
    "state": "OPEN",
    "evidence": null,
    "activityIds": [],
@@ -44,7 +44,7 @@
   },
   {
    "key": "R1",
-   "title": "10 km continuous run at easy HR",
+   "title": "Run 10 km without a stop, at an easy pulse",
    "state": "OPEN",
    "evidence": null,
    "activityIds": [],
@@ -54,7 +54,7 @@
   },
   {
    "key": "S3",
-   "title": "1,900 m continuous crawl, pool \u2014 race distance",
+   "title": "Swim 1,900 m of crawl without a stop, the race distance",
    "state": "OPEN",
    "evidence": null,
    "activityIds": [],
@@ -64,7 +64,7 @@
   },
   {
    "key": "R2",
-   "title": "15 km continuous run",
+   "title": "Run 15 km without a stop",
    "state": "OPEN",
    "evidence": null,
    "activityIds": [],
@@ -74,7 +74,7 @@
   },
   {
    "key": "B2",
-   "title": "Brick: 60 km bike + 10 km run",
+   "title": "Ride 60 km, then run 10 km straight after",
    "state": "OPEN",
    "evidence": null,
    "activityIds": [],
@@ -84,7 +84,7 @@
   },
   {
    "key": "R3",
-   "title": "21.1 km standalone half marathon",
+   "title": "Run a half marathon",
    "state": "OPEN",
    "evidence": null,
    "activityIds": [],
@@ -94,7 +94,7 @@
   },
   {
    "key": "T2",
-   "title": "Olympic distance finish",
+   "title": "Finish an Olympic-distance triathlon",
    "state": "OPEN",
    "evidence": null,
    "activityIds": [],
@@ -104,7 +104,7 @@
   },
   {
    "key": "S4",
-   "title": "1,900 m in open water, wetsuit",
+   "title": "Swim 1,900 m in open water in a wetsuit",
    "state": "OPEN",
    "evidence": null,
    "activityIds": [],
@@ -114,7 +114,7 @@
   },
   {
    "key": "B3",
-   "title": "Brick: 90 km bike + 21.1 km run \u2014 full rehearsal",
+   "title": "Full rehearsal: ride 90 km, then run 21.1 km",
    "state": "OPEN",
    "evidence": null,
    "activityIds": [],
@@ -137,7 +137,7 @@
    "R3",
    "B2"
   ],
-  "message": "Still needed by 2028-03-31: S3, R3, B2."
+  "message": "Before you enter the race, you need these checkpoints."
  },
  "condition": {
   "until": "2027-07-31",

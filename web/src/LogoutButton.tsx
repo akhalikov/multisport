@@ -1,5 +1,6 @@
 import { useContext, useState } from 'react'
 import { api, NotLoggedInError } from './api'
+import { Icon } from './icons'
 import { NotLoggedInContext } from './useLoad'
 
 export function LogoutButton() {
@@ -20,12 +21,13 @@ export function LogoutButton() {
   return (
     <>
       {error && (
-        <p className="small" role="alert">
+        <p className="menu-message small" role="alert">
           You are still logged in. {error}
         </p>
       )}
-      <button type="button" className="button" onClick={logOut}>
-        Log out
+      <button type="button" className="menu-item" onClick={logOut} data-tip="Log out">
+        <Icon name="logout" />
+        <span className="menu-label">Log out</span>
       </button>
     </>
   )
