@@ -1,6 +1,7 @@
 package multisport.infrastructure.inbound
 
 import multisport.application.ValidatedSeasonPlan
+import multisport.engine.goals.Goal
 import multisport.engine.plan.Finding
 import multisport.engine.plan.PlanWeek
 
@@ -10,6 +11,7 @@ object SeasonMapper {
         weeks = validatedSeasonPlan.plan.weeks.map(::toWeekResponse),
         assumptions = validatedSeasonPlan.plan.assumptions,
         findings = validatedSeasonPlan.findings.map(::toFindingResponse),
+        goals = validatedSeasonPlan.goals.map(::toGoalResponse),
     )
 
     private fun toWeekResponse(week: PlanWeek) = SeasonWeekResponse(
@@ -29,6 +31,14 @@ object SeasonMapper {
         ),
         focus = week.focus,
         events = week.events,
+    )
+
+    private fun toGoalResponse(goal: Goal) = GoalResponse(
+        key = goal.key,
+        name = goal.name,
+        date = goal.date,
+        dateIsExact = goal.dateIsExact,
+        priority = goal.priority.name,
     )
 
     private fun toFindingResponse(finding: Finding) = SeasonFindingResponse(

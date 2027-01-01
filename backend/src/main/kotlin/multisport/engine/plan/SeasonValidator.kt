@@ -22,11 +22,11 @@ object SeasonValidator {
                     loadWeekStreak++
                     if (loadWeekStreak > SeasonPlanner.LOAD_WEEKS_PER_CYCLE) {
                         findings += Finding(Severity.ERROR, "recovery-cadence", week.weekStart,
-                            "Week ${week.index}: load week $loadWeekStreak in a row. Insert a recovery week after ${SeasonPlanner.LOAD_WEEKS_PER_CYCLE}.")
+                            "Week ${week.index}: full week $loadWeekStreak in a row. Insert an easier week after ${SeasonPlanner.LOAD_WEEKS_PER_CYCLE}.")
                     }
                     if (lastLoadHours != null && week.targetHours > lastLoadHours * MAX_RAMP + 0.05) {
                         findings += Finding(Severity.ERROR, "ramp", week.weekStart,
-                            "Week ${week.index}: ${week.targetHours} h is more than +10% on the last load week ($lastLoadHours h).")
+                            "Week ${week.index}: ${week.targetHours} h is more than +10% on the last full week ($lastLoadHours h).")
                     }
                     lastLoadHours = week.targetHours
                 }
