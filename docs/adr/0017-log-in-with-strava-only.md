@@ -52,8 +52,8 @@ The callback checks in this order:
 - **Settings**, all required, so the app does not start without them: `STRAVA_CLIENT_ID`,
   `STRAVA_CLIENT_SECRET`, `STRAVA_ATHLETE_ID`, `SESSION_SECRET` and `APP_URL`. `APP_PASSWORD` is not read
   any more. The athlete ID is personal data, so it lives only in the settings.
-- **Login screen:** Strava's button, one line that says why a login failed, and links to the privacy page
-  and the Strava account. The line comes from a fixed list, never from the address.
+- **Login screen:** Strava's button, one line that says why a login failed, and a link to the privacy page.
+  The privacy page links to the Strava account. The line comes from a fixed list, never from the address.
 
 ## Alternatives considered
 
