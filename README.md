@@ -26,11 +26,15 @@ IRONMAN 70.3.
 ## How it works
 
 ```
-Garmin data ──▶ Postgres ◀──▶ Backend (training engine + JSON API) ◀──▶ Web dashboard
+Garmin ──▶ Backend (daily sync + training engine + JSON API) ◀──▶ Web dashboard
+                                  ▲
+                                  ▼
+                               Postgres
 ```
 
 - **[Backend](backend/README.md)**: Kotlin, Quarkus, jOOQ and Flyway. The training engine is plain
   Kotlin, with no database or web code in it. It computes the answers on every read.
+  Three times a day it reads new data from Garmin's Personal API.
 - **[Web](web/README.md)**: a desktop dashboard in React and TypeScript, with hand-drawn SVG charts.
 
 One Docker image serves both. It runs on Railway.
@@ -72,7 +76,10 @@ npm run dev
 Open http://localhost:5173 in Chrome or Firefox and log in with Strava.
 
 A new database has no athlete and no training data, so most panels show an error at first. That is
-expected: the repo ships no personal data.
+expected: the repo ships no personal data. To fill it with your own, insert a row into `athletes` and
+add `GARMIN_API_KEY` to `backend/.env`. You create the key in
+[Garmin Connect](https://connect.garmin.com/app/settings/personalApiToken). The sync runs at 07:30, 10:30
+and 21:30, Warsaw time.
 
 ## Run the tests
 
