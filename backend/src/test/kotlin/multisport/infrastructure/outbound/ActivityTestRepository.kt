@@ -11,7 +11,6 @@ import org.jooq.impl.DSL
 import java.time.LocalDateTime
 import java.time.ZoneId
 
-// Production has no activity write path: the Garmin ingest is the Python pipeline.
 @ApplicationScoped
 class ActivityTestRepository(private val dsl: DSLContext) {
 

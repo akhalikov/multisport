@@ -20,6 +20,9 @@ A **private HTTPS URL on Railway**, behind a login, with four screens from real 
 
 🔧 **Dec 2, 2026: the web app is a desktop dashboard** (ADR 0011). The phone waits for the native SwiftUI app.
 
+🔧 **Jan 1, 2027: the backend syncs Garmin itself** ([ADR 0019](adr/0019-sync-garmin-inside-the-app-with-the-personal-api.md)).
+The Python ingest and the Mac job named below are gone.
+
 ## The gap that sets the order
 
 ⚠️ **`pipeline/ingest.py` still writes the old v1 tables.** It has no `athlete_id`, `sport_id`
@@ -88,7 +91,7 @@ measurement.
 
 ## After live
 
-- [ ] Quarkus native image + service sleeping (cost)
+- [ ] Quarkus native image (cost). Service sleeping would stop the Garmin sync (ADR 0019)
 - [ ] Nightly `pg_dump` backup (check what Railway offers for volume backups first)
 - [ ] Stop the v1 stack on 192.168.1.9 (`docker compose down`), once Railway has the backfill
 - [ ] SwiftUI iPhone app on the same API

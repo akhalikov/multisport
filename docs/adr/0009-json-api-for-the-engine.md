@@ -28,6 +28,7 @@ Five endpoints under `/api`. Each calls exactly one use case.
 [ADR 0015](0015-store-planned-sessions-and-check-each-week.md) adds two more:
 `GET` and `POST /api/weeks/{monday}/sessions`.
 [ADR 0016](0016-give-a-daily-go-or-no-go-for-the-planned-session.md) adds `sessions` to `GET /api/today`.
+[ADR 0019](0019-sync-garmin-inside-the-app-with-the-personal-api.md) adds `GET /api/garmin-sync`.
 
 ### Rules for every endpoint
 

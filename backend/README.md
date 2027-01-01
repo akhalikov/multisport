@@ -51,12 +51,16 @@ Five JSON endpoints in front of the engine. The shapes are fixed in
 | `GET /api/fitness?from=&to=`           | CTL / ATL / TSB per day, and the weekly 80/20 split             |
 | `GET /api/gates`                       | Gates S1–B3, the go / no-go call, this week's breaches          |
 | `POST /api/gates/{key}/confirmation`   | The athlete confirms a gate                                     |
+| `GET /api/garmin-sync`                 | The last Garmin sync, and why it failed                         |
 | `DELETE /api/session`                  | Logs out: removes the session cookie                            |
 
 Every path under `/api` needs the session cookie, except the login. `/q/health` stays open.
 `GET /api/login/strava` sends the browser to Strava. Strava sends it back to `/api/login/strava/callback`,
 which sets the cookie for the one allowed athlete. The design is in
 [ADR 0017](../docs/adr/0017-log-in-with-strava-only.md).
+
+`GarminSyncJob` reads new activities and recovery days from Garmin at 07:30, 10:30 and 21:30, Warsaw time
+([ADR 0019](../docs/adr/0019-sync-garmin-inside-the-app-with-the-personal-api.md)).
 
 TSS is computed on every read, from the thresholds in `athletes`.
 
@@ -77,6 +81,7 @@ port 5433).
 | `STRAVA_ATHLETE_ID` | *(none)*; the only athlete who can log in                       |
 | `SESSION_SECRET` | *(none)*; signs the session cookie, from `openssl rand -hex 32`    |
 | `APP_URL`      | *(none)*; where the browser opens the app, without a slash at the end. Locally `http://localhost:5173` |
+| `GARMIN_API_KEY` | *(none: the sync is off)*; from [Garmin Connect](https://connect.garmin.com/app/settings/personalApiToken), lasts one year at most |
 | `JOOQ_DB_HOST` | *(none — codegen starts a container)*; set only by the Docker build  |
 
 The app does not start without the first five. For `./gradlew quarkusDev`, put them in the git-ignored

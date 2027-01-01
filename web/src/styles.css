@@ -120,6 +120,10 @@ input {
   gap: 1rem;
 }
 
+.garmin-sync a {
+  color: inherit;
+}
+
 .area-today {
   grid-column: span 4;
 }

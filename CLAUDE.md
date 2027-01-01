@@ -11,8 +11,8 @@ for about an hour"). Keep exact numbers, file paths and product names precise.
 ## What this is
 
 **Multisport** is the code of a personal training engine and its apps (see README.md):
-`backend/` (Kotlin + Quarkus, owns the schema through Flyway), `web/` (the dashboard) and
-`pipeline/` (Garmin ingest). It runs on Railway; the database is `multisport` (ADR 0008, 0012).
+`backend/` (Kotlin + Quarkus, owns the schema through Flyway, syncs Garmin) and `web/` (the dashboard).
+It runs on Railway; the database is `multisport` (ADR 0008, 0012).
 
 **This repo is public.** The athlete's training notes, goals and health records live in a separate
 **private** repo (`multisport-private`), never here (ADR 0014).
@@ -24,8 +24,8 @@ Per-folder rules: [backend/CLAUDE.md](backend/CLAUDE.md), [web/CLAUDE.md](web/CL
 - **No personal data in the code** — no names, ids, birth dates, body measurements, thresholds,
   readings or real exports, not in migrations, tests or fixtures. Tests and fixtures use invented
   values. The athlete row is inserted by hand into each database (ADR 0012).
-- **GPS coordinates are never stored** (ADR 0008): ingest leaves `start/end_lat/lon` NULL and strips
-  every `*Latitude` / `*Longitude` key from `source_raw`. Never commit coordinates either.
+- **GPS coordinates are never stored** (ADR 0008): the Garmin sync leaves `start/end_lat/lon` NULL and
+  strips every `*Latitude` / `*Longitude` key from `source_raw`. Never commit coordinates either.
 - **Secrets live in `.env` files** (git-ignored — commit only `*.env.example`).
 - **Never point a test database at Railway.**
 
@@ -34,10 +34,10 @@ Per-folder rules: [backend/CLAUDE.md](backend/CLAUDE.md), [web/CLAUDE.md](web/CL
 - **ADRs:** every new code/infra feature is built in its own git worktree (branch off `main`) and
   ships with an ADR (`docs/adr/NNNN-*.md`, from `0000-template.md`) on that branch. Accepted ADRs
   are immutable — supersede, don't edit.
-- **Data pipeline (v2, ADR 0006):** base tables store Garmin's **raw SI** (meters, m/s, seconds,
-  °C) plus the full payload in `source_raw JSONB`; unit conversion lives in the backend. Ingest
+- **Garmin sync (ADR 0006, 0019):** base tables store Garmin's **raw SI** (meters, m/s, seconds,
+  °C) plus the full payload in `source_raw JSONB`; unit conversion lives in the backend. The sync
   upserts on `(source, source_activity_id)` and `(athlete_id, date)`, stores every activity type
-  plus `daily_recovery`, and tags gear.
+  plus `daily_recovery`.
 - **Links:** relative links throughout.
 
 ## Commits and pull requests
