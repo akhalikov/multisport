@@ -37,7 +37,7 @@ before this convention existed — the greenfield build and the shipped pipeline
 | [0008](0008-host-on-railway.md) | Host the app on Railway; ingest from the Mac; strip GPS at ingest | 2026-12-01 | Superseded in part by 0019 |
 | [0009](0009-json-api-for-the-engine.md) | Serve the engine through five JSON endpoints | 2026-12-02 | Proposed |
 | [0010](0010-protect-the-api-with-one-password-and-a-session-cookie.md) | Protect the API with one password and a signed session cookie | 2026-12-02 | Superseded in part by 0017 |
-| [0011](0011-web-app.md) | The web app: a desktop dashboard in React + Vite, trail-blaze design | 2026-12-02 | Proposed |
+| [0011](0011-web-app.md) | The web app: a desktop dashboard in React + Vite, trail-blaze design | 2026-12-02 | Superseded in part by 0021 |
 | [0012](0012-deploy-one-docker-image-to-railway.md) | Deploy one Docker image to Railway, built with a throwaway Postgres for jOOQ | 2026-12-03 | Superseded in part by 0019 |
 | [0013](0013-retire-the-home-server-stack-and-grafana.md) | Retire the home-server stack: Grafana, the v1 Postgres, `db/` and `infra/` | 2026-12-03 | Proposed |
 | [0014](0014-split-the-code-into-a-public-repo.md) | Split the code into a public repo; keep the knowledge base private | 2026-12-03 | Proposed |
@@ -47,3 +47,4 @@ before this convention existed — the greenfield build and the shipped pipeline
 | [0018](0018-log-out-from-the-dashboard.md) | Log out from the dashboard | 2027-01-01 | Proposed |
 | [0019](0019-sync-garmin-inside-the-app-with-the-personal-api.md) | Sync Garmin inside the app, with Garmin's Personal API | 2027-01-01 | Accepted |
 | [0020](0020-register-time-off.md) | Register time off, and let it win over readiness | 2027-01-01 | Accepted |
+| [0021](0021-split-the-dashboard-into-pages-with-a-side-menu.md) | Split the dashboard into pages with a side menu | 2027-01-01 | Accepted |

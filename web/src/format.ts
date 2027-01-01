@@ -49,6 +49,17 @@ export function daysBetween(fromDate: string, toDate: string): number {
   return Math.round((parseDate(toDate).getTime() - parseDate(fromDate).getTime()) / 86_400_000)
 }
 
+export function formatDayRange(fromDate: string, toDate: string): string {
+  const isOneMonth = fromDate.slice(0, 7) === toDate.slice(0, 7)
+  return `${isOneMonth ? parseDate(fromDate).getDate() : formatDayShort(fromDate)} to ${formatDayShort(toDate)}`
+}
+
+export function formatCountdown(fromDate: string, toDate: string): string {
+  const days = daysBetween(fromDate, toDate)
+  if (days >= 14) return `${Math.round(days / 7)} weeks`
+  return days === 1 ? '1 day' : `${days} days`
+}
+
 export function toIsoDate(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, '0')
   const day = String(date.getDate()).padStart(2, '0')
@@ -66,9 +77,9 @@ export function formatWeekday(isoDate: string): string {
 
 export function formatDuration(seconds: number): string {
   const minutes = Math.round(seconds / 60)
-  if (minutes < 60) return `${minutes} min`
+  if (minutes < 60) return `${minutes}\u00a0min`
   const rest = minutes % 60
-  return rest === 0 ? `${minutes / 60} h` : `${Math.floor(minutes / 60)} h ${rest}`
+  return rest === 0 ? `${minutes / 60}\u00a0h` : `${Math.floor(minutes / 60)}\u00a0h\u00a0${rest}`
 }
 
 export function formatDayTime(isoInstant: string): string {

@@ -65,9 +65,9 @@ export function TimeOffPanel({
   const { data: periods, error, isLoading, reload } = timeOffLoad
 
   return (
-    <section aria-labelledby="time-off">
+    <section aria-label="Time off">
       <div className="time-off-head">
-        <h3 id="time-off">Time off</h3>
+        <p className="muted">Days without normal training, newest first.</p>
         <button className="button" onClick={onAdd}>
           Add time off
         </button>

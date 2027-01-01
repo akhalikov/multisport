@@ -15,6 +15,7 @@ const sickness: TimeOff = { id: 7, type: 'SICKNESS', allowsTraining: false, firs
 const travel: TimeOff = { id: 5, type: 'TRAVEL', allowsTraining: true, firstDay: '2025-11-02', lastDay: '2025-11-06', note: null }
 
 const routes = {
+  'GET /api/athlete': () => json(200, { name: 'Test Athlete', streak: { weeks: 41, paused: false } }),
   'GET /api/today': () => json(200, today),
   'GET /api/season': () => json(200, season),
   'GET /api/fitness': () => json(200, fitness),
@@ -50,6 +51,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers()
+  window.history.replaceState(null, '', '/')
 })
 
 describe('Time off', () => {
@@ -103,7 +105,7 @@ describe('Time off', () => {
     await screen.findByText('How do the legs feel?')
 
     // when
-    await userEvent.click(screen.getAllByRole('button', { name: 'Add time off' })[0])
+    await userEvent.click(screen.getByRole('button', { name: 'Add time off' }))
     await userEvent.click(screen.getByRole('button', { name: 'Family' }))
     await userEvent.type(screen.getByLabelText('Note (optional)'), '  Party ')
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
@@ -119,7 +121,7 @@ describe('Time off', () => {
     mockFetch({ ...routes, 'POST /api/time-off': () => json(409, { message }) })
     render(<App />)
     await screen.findByText('How do the legs feel?')
-    await userEvent.click(screen.getAllByRole('button', { name: 'Add time off' })[0])
+    await userEvent.click(screen.getByRole('button', { name: 'Add time off' }))
 
     // when
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
@@ -131,6 +133,7 @@ describe('Time off', () => {
   it('edits a period from the list', async () => {
     // given
     const fetchMock = mockFetch({ ...routes, 'PUT /api/time-off/5': () => json(200, travel) })
+    window.location.hash = '#time-off'
     render(<App />)
     const row = (await screen.findByText('2 Nov 2025 to 6 Nov 2025')).closest('li')!
     expect(row).toHaveTextContent('5 days')
@@ -151,6 +154,7 @@ describe('Time off', () => {
   it('deletes a period only after asking', async () => {
     // given
     const fetchMock = mockFetch({ ...routes, 'DELETE /api/time-off/5': () => json(204) })
+    window.location.hash = '#time-off'
     render(<App />)
     await userEvent.click(await screen.findByRole('button', { name: 'Delete' }))
     expect(fetchMock.mock.calls.filter(([, init]) => init?.method === 'DELETE')).toHaveLength(0)

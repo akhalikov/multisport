@@ -1,6 +1,7 @@
 # 0011 — The web app: a desktop dashboard in React + Vite, trail-blaze design
 
-- **Status**: Proposed
+- **Status**: Proposed. Superseded in part by
+  [0021](0021-split-the-dashboard-into-pages-with-a-side-menu.md) (one page, no navigation)
 - **Date**: 2026-12-02
 
 ## Context

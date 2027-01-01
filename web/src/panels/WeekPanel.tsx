@@ -6,9 +6,9 @@ import { KIND_TAG, SPORT, sportWord } from '../sessions'
 import { TIME_OFF_WORD, timeOffOn } from '../timeOff'
 
 const WEEK_TYPE: Record<WeekType, string> = {
-  LOAD: 'Load week',
-  RECOVERY: 'Recovery week',
-  TAPER: 'Taper week',
+  LOAD: 'Full week',
+  RECOVERY: 'Easier week',
+  TAPER: 'Lighter week',
   RACE: 'Race week',
 }
 
@@ -136,7 +136,7 @@ function SessionBlock({ session }: { session: PlannedSession }) {
   return (
     <span className="session-block" style={{ borderLeftColor: (session.sport && SPORT[session.sport]?.color) ?? 'var(--hairline)' }}>
       <span>
-        <strong>{sportWord(session)}</strong> {formatDuration(session.durationS)}
+        <strong>{sportWord(session)}</strong> {formatDuration(session.durationS)}{' '}
         {tag && <span className="tag">{tag}</span>}
       </span>
       {session.title && <span className="small muted">{session.title}</span>}

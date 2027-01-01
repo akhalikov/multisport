@@ -35,10 +35,10 @@ export const SPORTS: { key: keyof Omit<SportHours, 'total'>; label: string; colo
   { key: 'strength', label: 'Strength', color: 'var(--strength)' },
 ]
 
-export function SportBar({ sportHours, scaleHours, tall = false }: { sportHours: SportHours; scaleHours: number; tall?: boolean }) {
+export function SportBar({ sportHours, scaleHours }: { sportHours: SportHours; scaleHours: number }) {
   const description = SPORTS.map((sport) => `${sport.label} ${formatHours(sportHours[sport.key])}`).join(', ')
   return (
-    <div className={`bar${tall ? ' tall' : ''}`} role="img" aria-label={description} title={description}>
+    <div className="bar" role="img" aria-label={description} title={description}>
       {SPORTS.filter((sport) => sportHours[sport.key] > 0).map((sport) => (
         <span key={sport.key} style={{ width: `${(sportHours[sport.key] / scaleHours) * 100}%`, background: sport.color }} />
       ))}

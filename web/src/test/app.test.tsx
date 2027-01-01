@@ -6,7 +6,6 @@ import { App } from '../App'
 import { LineChart } from '../LineChart'
 import { FitnessCharts, IntensityWeeks } from '../panels/FitnessPanels'
 import { GatesPanel } from '../panels/GatesPanel'
-import { SeasonPanel } from '../panels/SeasonPanel'
 import fitness from './fixtures/fitness.json'
 import gates from './fixtures/gates.json'
 import season from './fixtures/season.json'
@@ -24,6 +23,7 @@ const garminSync = {
 }
 
 const dashboardRoutes = {
+  'GET /api/athlete': () => json(200, { name: 'Test Athlete', streak: { weeks: 41, paused: false } }),
   'GET /api/today': () => json(200, today),
   'GET /api/season': () => json(200, season),
   'GET /api/fitness': () => json(200, fitness),
@@ -99,7 +99,7 @@ describe('Garmin sync', () => {
     [{ lastSyncAt: null, lastSuccessAt: null }, 'Garmin has not synced yet.'],
     [{ running: true }, 'Garmin is syncing…'],
     [{ enabled: false }, 'Garmin sync is off: the app has no key.'],
-  ])('shows the state %j in the header', async (state, message) => {
+  ])('shows the state %j in the menu', async (state, message) => {
     // given
     mockFetch({ ...dashboardRoutes, 'GET /api/garmin-sync': () => json(200, { ...garminSync, ...state }) })
 
@@ -149,7 +149,7 @@ describe('Sync now', () => {
     expect(screen.getByRole('button', { name: 'Sync now' })).toBeDisabled()
     expect(await screen.findByText('Garmin synced today 08:59', {}, { timeout: 4000 })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Sync now' })).toBeEnabled()
-    for (const path of ['/api/today', '/api/fitness', '/api/gates', '/api/weeks/2026-12-07/sessions']) {
+    for (const path of ['/api/today', '/api/athlete', '/api/weeks/2026-12-07/sessions']) {
       await waitFor(() => expect(fetchMock.mock.calls.filter(([url]) => url.split('?')[0] === path)).toHaveLength(2))
     }
   })
@@ -197,7 +197,7 @@ describe('Sync now', () => {
 })
 
 describe('Readiness', () => {
-  it('shows the verdict on the blaze, the reasons and the load figures', async () => {
+  it('shows the verdict on the blaze and the reasons', async () => {
     // given
     mockFetch(dashboardRoutes)
 
@@ -207,7 +207,6 @@ describe('Readiness', () => {
     // then
     expect(await screen.findByText('Easy')).toBeInTheDocument()
     expect(screen.getByText('HRV is below your normal band last night.')).toBeInTheDocument()
-    expect(screen.getByText('1.32×')).toBeInTheDocument()
   })
 
   it('asks the server again with legsSore when the legs are sore', async () => {
@@ -306,22 +305,6 @@ describe("Today's session", () => {
   })
 })
 
-describe('Season', () => {
-  it('shows this week, then 12 weeks ahead with a way to see all', async () => {
-    // given
-    mockFetch({ 'GET /api/season': () => json(200, season) })
-
-    // when
-    render(<SeasonPanel />)
-
-    // then
-    expect(await screen.findByText(/Week 10 of the season/)).toBeInTheDocument()
-    expect(document.querySelectorAll('.week-row')).toHaveLength(12)
-    await userEvent.click(screen.getByRole('button', { name: `Show all ${season.weeks.length - 1} weeks` }))
-    expect(document.querySelectorAll('.week-row')).toHaveLength(season.weeks.length - 1)
-  })
-})
-
 describe('This week', () => {
   it('shows each session under its day, today marked and the warnings', async () => {
     // given
@@ -332,12 +315,12 @@ describe('This week', () => {
 
     // then
     const tuesday = await screen.findByRole('listitem', { name: 'Tue 8 Dec' })
-    expect(tuesday).toHaveTextContent('Ride 1 h 15quality')
+    expect(tuesday).toHaveTextContent('Ride 1 h 15 quality')
     expect(tuesday).toHaveTextContent('Sweet spot 3 × 12 min')
     expect(tuesday).toHaveClass('past')
     expect(screen.getByRole('listitem', { name: 'Wed 9 Dec' })).toHaveTextContent('TodaySwim 45 min')
     expect(screen.getByRole('listitem', { name: 'Sun 13 Dec' })).toHaveTextContent('Rest')
-    expect(screen.getByText('Load week · 3.6 h planned of 10.5 h')).toBeInTheDocument()
+    expect(screen.getByText('Full week · 3.6 h planned of 10.5 h')).toBeInTheDocument()
     expect(screen.getByText('No long ride (or brick) this week.')).toBeInTheDocument()
   })
 
@@ -350,7 +333,7 @@ describe('This week', () => {
     render(<App />)
 
     // then
-    await screen.findByText('Load week · 3.6 h planned of 10.5 h')
+    await screen.findByText('Full week · 3.6 h planned of 10.5 h')
     expect(fetchMock.mock.calls.map((call) => call[0])).toContain('/api/weeks/2026-12-07/sessions')
   })
 
@@ -437,17 +420,17 @@ describe('Gates', () => {
       'POST /api/gates/S1/confirmation': () => json(201, { gateKey: 'S1', confirmedOn: '2026-12-02' }),
     })
     render(<GatesPanel syncCount={0} />)
-    await userEvent.click(await screen.findByRole('button', { name: 'Mark S1 as passed' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Mark as passed: Swim 400 m of crawl without a stop' }))
 
     // when
-    await userEvent.click(screen.getByRole('button', { name: 'Yes, I did S1' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Yes, I did it' }))
 
     // then
     expect(fetchMock).toHaveBeenCalledWith('/api/gates/S1/confirmation', expect.objectContaining({ method: 'POST' }))
     expect(fetchMock.mock.calls.filter((call) => call[0] === '/api/gates')).toHaveLength(2)
   })
 
-  it('lets a race gate be marked passed, although data never proposes it', async () => {
+  it('lets a race checkpoint be marked passed, although data never proposes it', async () => {
     // given
     mockFetch({ 'GET /api/gates': () => json(200, gates) })
 
@@ -455,10 +438,10 @@ describe('Gates', () => {
     render(<GatesPanel syncCount={0} />)
 
     // then
-    expect(await screen.findByRole('button', { name: 'I did T1' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'I did this: Finish a sprint triathlon' })).toBeInTheDocument()
   })
 
-  it('shows the go / no-go and this week’s breach', async () => {
+  it('shows what the race still needs and this week’s breach', async () => {
     // given
     mockFetch({ 'GET /api/gates': () => json(200, gates) })
 
@@ -466,31 +449,18 @@ describe('Gates', () => {
     render(<GatesPanel syncCount={0} />)
 
     // then
-    expect(await screen.findByText('Go / no-go: Not decided yet')).toBeInTheDocument()
+    expect(await screen.findByText('Enter the 70.3? Not decided yet')).toBeInTheDocument()
+    const missing = screen.getByText('Before you enter the race, you need these checkpoints.').nextElementSibling
+    expect(missing).toHaveTextContent('Swim 1,900 m of crawl without a stop, the race distanceRide 60 km, then run 10 km straight afterRun a half marathon')
     expect(screen.getByText(/averaged HR 146 with no ride before it/)).toBeInTheDocument()
   })
 })
 
 describe('Dashboard', () => {
-  it('shows all seven sections on one page', async () => {
-    // given
-    mockFetch(dashboardRoutes)
-
-    // when
-    render(<App />)
-
-    // then
-    expect(await screen.findByText('Easy')).toBeInTheDocument()
-    expect(await screen.findByText(/Week 10 of the season/)).toBeInTheDocument()
-    expect(await screen.findByRole('img', { name: /Fitness and fatigue/ })).toBeInTheDocument()
-    expect(await screen.findByText('Go / no-go: Not decided yet')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Easy vs hard, by week' })).toBeInTheDocument()
-    expect(await screen.findByText('No long ride (or brick) this week.')).toBeInTheDocument()
-  })
-
   it('asks for the chosen fitness range', async () => {
     // given
     const fetchMock = mockFetch(dashboardRoutes)
+    window.location.hash = '#fitness'
     render(<App />)
     await screen.findByRole('img', { name: /Fitness and fatigue/ })
 

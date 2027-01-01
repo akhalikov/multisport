@@ -11,9 +11,9 @@ const STATE_LABEL: Record<Gate['state'], string> = {
 }
 
 const DECISION_LABEL: Record<Gates['goNoGo']['decision'], string> = {
-  GO: 'Enter the race',
+  GO: 'Yes',
   PENDING: 'Not decided yet',
-  DEFER: 'Defer the race',
+  DEFER: 'Not this year',
 }
 
 export function GatesPanel({ syncCount }: { syncCount: number }) {
@@ -22,7 +22,7 @@ export function GatesPanel({ syncCount }: { syncCount: number }) {
   return (
     <section className="stack" aria-labelledby="gates">
       <h2 id="gates" className="section-title">
-        Gates to the 70.3
+        Checkpoints on the way to the 70.3
       </h2>
       <LoadState isLoading={isLoading && !gates} error={error} onRetry={reload} />
       {gates && <GatesContent gates={gates} onConfirmed={reload} />}
@@ -31,21 +31,30 @@ export function GatesPanel({ syncCount }: { syncCount: number }) {
 }
 
 function GatesContent({ gates, onConfirmed }: { gates: Gates; onConfirmed: () => void }) {
+  const missingGates = gates.gates.filter((gate) => gates.goNoGo.missing.includes(gate.key))
+
   return (
     <>
-      <p className="muted small">The app proposes a gate when your data looks like it; only you mark it passed.</p>
+      <p className="muted small">Each one is a skill that you need for the race. The app says when your data looks like you did it. Only you mark it as passed.</p>
 
       <div className="panel stack">
-        <h3>Go / no-go: {DECISION_LABEL[gates.goNoGo.decision]}</h3>
+        <h3>Enter the 70.3? {DECISION_LABEL[gates.goNoGo.decision]}</h3>
         <p>{gates.goNoGo.message}</p>
+        {missingGates.length > 0 && (
+          <ul>
+            {missingGates.map((gate) => (
+              <li key={gate.key}>{gate.title}</li>
+            ))}
+          </ul>
+        )}
         <p className="muted small">
-          Needs {gates.goNoGo.requiredGates.join(', ')} by {formatDayLong(gates.goNoGo.decideBy)}.
+          Decide by {formatDayLong(gates.goNoGo.decideBy)} {gates.goNoGo.decideBy.slice(0, 4)}.
         </p>
       </div>
 
-      <h3>The condition, this week</h3>
+      <h3>Swim and run limits, this week</h3>
       {gates.condition.breaches.length === 0 ? (
-        <p>No breaches this week. Until {formatDayShort(gates.condition.until)}, triathlon work stays inside the limits.</p>
+        <p>This week is inside the limits. They keep the bike first and end on {formatDayShort(gates.condition.until)}.</p>
       ) : (
         <ul>
           {gates.condition.breaches.map((breach) => (
@@ -54,7 +63,7 @@ function GatesContent({ gates, onConfirmed }: { gates: Gates; onConfirmed: () =>
         </ul>
       )}
 
-      <h3>The ladder</h3>
+      <h3>All checkpoints</h3>
       <ol className="trail">
         {gates.gates.map((gate) => (
           <GateStep key={gate.key} gate={gate} onConfirmed={onConfirmed} />
@@ -69,6 +78,7 @@ function GateStep({ gate, onConfirmed }: { gate: Gate; onConfirmed: () => void }
   const [isAsking, setIsAsking] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const confirmLabel = gate.state === 'CANDIDATE' ? 'Mark as passed' : 'I did this'
 
   async function confirm() {
     setIsSaving(true)
@@ -80,7 +90,7 @@ function GateStep({ gate, onConfirmed }: { gate: Gate; onConfirmed: () => void }
     } catch (caught) {
       if (caught instanceof NotLoggedInError) onNotLoggedIn()
       else if (caught instanceof ApiError && caught.status === 409) onConfirmed()
-      else setError(caught instanceof Error ? caught.message : 'The gate was not saved.')
+      else setError(caught instanceof Error ? caught.message : 'The checkpoint was not saved.')
     } finally {
       setIsSaving(false)
     }
@@ -89,29 +99,30 @@ function GateStep({ gate, onConfirmed }: { gate: Gate; onConfirmed: () => void }
   return (
     <li>
       <span className={`trail-marker ${gate.state.toLowerCase()}`} aria-hidden="true" />
-      <div className="gate-head">
-        <span className="gate-key">{gate.key}</span>
-        <span>{gate.title}</span>
-      </div>
+      <strong>{gate.title}</strong>
       <p className="small">
-        <strong>{STATE_LABEL[gate.state]}</strong>
+        {STATE_LABEL[gate.state]}
         <span className="muted">, target {formatMonthRange(gate.targetFrom, gate.targetTo)}</span>
         {gate.behindSchedule && <span className="tag">Past its target</span>}
       </p>
       {gate.evidence && <p className="small muted">{gate.evidence}</p>}
       {gate.state !== 'PASSED' &&
         (isAsking ? (
-          <div className="choice" role="group" aria-label={`Confirm ${gate.key}`}>
+          <div className="choice" role="group" aria-label={`Confirm: ${gate.title}`}>
             <button className="button primary" onClick={confirm} disabled={isSaving}>
-              Yes, I did {gate.key}
+              Yes, I did it
             </button>
             <button className="button" onClick={() => setIsAsking(false)} disabled={isSaving}>
               Cancel
             </button>
           </div>
         ) : (
-          <button className={gate.state === 'CANDIDATE' ? 'button' : 'link-button'} onClick={() => setIsAsking(true)}>
-            {gate.state === 'CANDIDATE' ? `Mark ${gate.key} as passed` : `I did ${gate.key}`}
+          <button
+            className={gate.state === 'CANDIDATE' ? 'button' : 'link-button'}
+            aria-label={`${confirmLabel}: ${gate.title}`}
+            onClick={() => setIsAsking(true)}
+          >
+            {confirmLabel}
           </button>
         ))}
       {error && (

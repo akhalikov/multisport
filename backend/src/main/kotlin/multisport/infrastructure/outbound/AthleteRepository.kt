@@ -6,7 +6,7 @@ import multisport.jooq.tables.references.ATHLETES
 import org.jooq.DSLContext
 
 /** [thresholds] has no resting heart rate: it comes from the recovery data. */
-data class Athlete(val athleteId: Short, val thresholds: Thresholds)
+data class Athlete(val athleteId: Short, val name: String, val thresholds: Thresholds)
 
 @ApplicationScoped
 class AthleteRepository(private val dsl: DSLContext) {
@@ -17,6 +17,7 @@ class AthleteRepository(private val dsl: DSLContext) {
             ?: error("The athletes table is empty.")
         return Athlete(
             athleteId = record.athleteId!!,
+            name = record.name!!,
             thresholds = Thresholds(
                 ftpWatts = record.ftpWatts?.toInt(),
                 lthrBikeBpm = record.lthrBikeBpm?.toInt(),

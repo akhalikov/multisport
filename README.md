@@ -7,8 +7,8 @@ The plan covers several goals in a row: a long gravel time attempt, a sprint tri
 IRONMAN 70.3.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/superpowers/screenshots/2026-12-16-top-dark.png">
-  <img alt="The dashboard: readiness, today's session and this week, with invented data" src="docs/superpowers/screenshots/2026-12-16-top-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/superpowers/screenshots/2027-01-01-menu-today-dark.png">
+  <img alt="The dashboard: the side menu, readiness, today's session and this week, with invented data" src="docs/superpowers/screenshots/2027-01-01-menu-today-light.png">
 </picture>
 
 ## What it shows
@@ -19,9 +19,9 @@ IRONMAN 70.3.
   offer an easier swap.
 - **This week**: the sessions, day by day. A week that breaks a training rule is refused.
 - **Fitness**: fitness, fatigue and form over time.
-- **Season**: the planned weeks up to each goal, with hours per sport.
+- **Plan**: the phases up to the next big goal, and the weeks ahead with hours per sport.
 - **Easy vs hard**: how each week splits between easy and hard training.
-- **Gates**: benchmarks on the way to the 70.3, with a go / no-go date.
+- **Goals**: the races ahead, and the checkpoints on the way to the 70.3.
 
 ## How it works
 

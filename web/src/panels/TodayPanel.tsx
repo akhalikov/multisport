@@ -91,8 +91,10 @@ export function TodayPanel({
 
 export function LoadFigures({ today }: { today: Today }) {
   return (
-    <section aria-labelledby="load">
-      <h3 id="load">Load</h3>
+    <section className="stack" aria-labelledby="load">
+      <h2 id="load" className="section-title">
+        Load
+      </h2>
       <dl className="figures">
         <div>
           <dt>Last 7 days vs usual week</dt>

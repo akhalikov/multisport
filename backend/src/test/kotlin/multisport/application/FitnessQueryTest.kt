@@ -16,7 +16,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class FitnessQueryTest {
-    private val athlete = Athlete(athleteId = 1, thresholds = Thresholds())
+    private val athlete = Athlete(athleteId = 1, name = "Test Athlete", thresholds = Thresholds())
     private val athleteRepository = mock(AthleteRepository::class.java)
     private val activityRepository = mock(ActivityRepository::class.java)
     private val dailyTss = mock(DailyTss::class.java)

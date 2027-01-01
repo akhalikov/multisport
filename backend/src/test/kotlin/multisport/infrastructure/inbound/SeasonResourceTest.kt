@@ -33,6 +33,11 @@ class SeasonResourceTest {
         assertEquals("A", json.getString("weeks[0].phase"))
         assertEquals("LOAD", json.getString("weeks[0].type"))
         assertEquals(weekOfSeasonPlan.targetHours, json.getDouble("weeks[0].targetHours"))
+        assertEquals(listOf("tatra-loop-2027", "sprint-triathlon-2027", "ironman-703-2028"), json.getList<String>("goals.key"))
+        assertEquals("Tatra Loop", json.getString("goals[0].name"))
+        assertEquals("2027-07-31", json.getString("goals[0].date"))
+        assertEquals(listOf(true, false, false), json.getList<Boolean>("goals.dateIsExact"))
+        assertEquals(listOf("A", "B", "A"), json.getList<String>("goals.priority"))
         assertTrue(json.getList<String>("assumptions").isNotEmpty())
     }
 }

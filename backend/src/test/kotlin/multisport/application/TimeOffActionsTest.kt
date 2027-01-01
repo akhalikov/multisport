@@ -22,7 +22,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class TimeOffActionsTest {
-    private val athlete = Athlete(athleteId = 1, thresholds = Thresholds())
+    private val athlete = Athlete(athleteId = 1, name = "Test Athlete", thresholds = Thresholds())
     private val athleteRepository = mock(AthleteRepository::class.java)
     private val timeOffRepository = mock(TimeOffRepository::class.java)
     private val today = LocalDate.of(2026, 12, 2)

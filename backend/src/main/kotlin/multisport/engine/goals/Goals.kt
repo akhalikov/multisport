@@ -91,11 +91,11 @@ data class GoNoGoRule(
         val missing = requiredGates.filter { statusesByKey[it]?.state != GateState.PASSED }
         return when {
             missing.isEmpty() -> GoNoGoResult(this, GoNoGoDecision.GO, missing,
-                "All required gates passed (${requiredGates.joinToString()}). Enter the race.")
+                "You passed every checkpoint this race needs. Enter the race.")
             today.isAfter(decideBy) -> GoNoGoResult(this, GoNoGoDecision.DEFER, missing,
-                "Decision date $decideBy has passed with ${missing.joinToString()} still open. Defer to $deferTo.")
+                "The date to decide has passed, and these checkpoints are still open. Move the race to $deferTo.")
             else -> GoNoGoResult(this, GoNoGoDecision.PENDING, missing,
-                "Still needed by $decideBy: ${missing.joinToString()}.")
+                "Before you enter the race, you need these checkpoints.")
         }
     }
 }
