@@ -1,6 +1,6 @@
 # 0010 — Protect the API with one password and a signed session cookie
 
-- **Status**: Proposed
+- **Status**: Superseded in part by [0017](0017-log-in-with-strava-only.md) (the password)
 - **Date**: 2026-12-02
 
 ## Context
