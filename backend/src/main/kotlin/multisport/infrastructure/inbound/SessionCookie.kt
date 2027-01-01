@@ -21,15 +21,13 @@ class SessionCookie(
 
     fun create(session: Session): NewCookie {
         val expiresAtEpochSecond = session.expiresAt.epochSecond
-        return NewCookie.Builder(NAME)
-            .value("$expiresAtEpochSecond.${sign(expiresAtEpochSecond)}")
-            .path("/")
-            .maxAge(Duration.between(clock.instant(), session.expiresAt).seconds.toInt())
-            .httpOnly(true)
-            .secure(true)
-            .sameSite(NewCookie.SameSite.STRICT)
-            .build()
+        return cookie(
+            value = "$expiresAtEpochSecond.${sign(expiresAtEpochSecond)}",
+            maxAgeSeconds = Duration.between(clock.instant(), session.expiresAt).seconds.toInt(),
+        )
     }
+
+    fun delete(): NewCookie = cookie(value = "", maxAgeSeconds = 0)
 
     fun isValid(value: String?): Boolean {
         val expiresAtEpochSecond = value?.substringBefore('.')?.toLongOrNull() ?: return false
@@ -37,6 +35,16 @@ class SessionCookie(
         return MessageDigest.isEqual(sign(expiresAtEpochSecond).toByteArray(), signature.toByteArray()) &&
             clock.instant().epochSecond < expiresAtEpochSecond
     }
+
+    private fun cookie(value: String, maxAgeSeconds: Int): NewCookie =
+        NewCookie.Builder(NAME)
+            .value(value)
+            .path("/")
+            .maxAge(maxAgeSeconds)
+            .httpOnly(true)
+            .secure(true)
+            .sameSite(NewCookie.SameSite.STRICT)
+            .build()
 
     private fun sign(expiresAtEpochSecond: Long): String {
         val mac = Mac.getInstance(HMAC_ALGORITHM).apply { init(signingKey) }
