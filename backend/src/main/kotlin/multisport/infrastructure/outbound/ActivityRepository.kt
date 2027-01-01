@@ -50,6 +50,14 @@ class ActivityRepository(private val dsl: DSLContext) {
             )
         }
 
+    fun getActivityDates(athleteId: Short): Set<LocalDate> =
+        dsl.select(ACTIVITIES.START_TIME_LOCAL)
+            .from(ACTIVITIES)
+            .where(ACTIVITIES.ATHLETE_ID.eq(athleteId))
+            .and(ACTIVITIES.START_TIME_LOCAL.isNotNull())
+            .fetch { record -> record[ACTIVITIES.START_TIME_LOCAL]!!.toLocalDate() }
+            .toSet()
+
     fun getZoneTimes(athleteId: Short, from: LocalDate, to: LocalDate): List<ZoneTime> =
         dsl.select(ACTIVITIES.ACTIVITY_ID, ACTIVITIES.START_TIME_LOCAL, ACTIVITY_HR_ZONES.ZONE, ACTIVITY_HR_ZONES.SECONDS)
             .from(ACTIVITIES)

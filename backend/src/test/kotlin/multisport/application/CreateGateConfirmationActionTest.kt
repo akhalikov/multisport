@@ -18,7 +18,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class CreateGateConfirmationActionTest {
-    private val athlete = Athlete(athleteId = 1, thresholds = Thresholds())
+    private val athlete = Athlete(athleteId = 1, name = "Test Athlete", thresholds = Thresholds())
     private val athleteRepository = mock(AthleteRepository::class.java)
     private val gateConfirmationRepository = mock(GateConfirmationRepository::class.java)
     private val clock = Clock.fixed(Instant.parse("2026-12-02T09:00:00Z"), ZoneId.of("Europe/Warsaw"))
