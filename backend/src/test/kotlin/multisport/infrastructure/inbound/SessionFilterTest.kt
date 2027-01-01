@@ -68,12 +68,33 @@ class SessionFilterTest {
     }
 
     @Test
-    fun `filter lets the login request pass without a session cookie`() {
+    fun `filter lets the start of the login pass without a session cookie`() {
         // when
-        val response = filter.filter(requestTo("/api/login"))
+        val response = filter.filter(requestTo("/api/login/strava"))
 
         // then
         assertNull(response)
+    }
+
+    @Test
+    fun `filter lets the login callback pass without a session cookie`() {
+        // when
+        val response = filter.filter(requestTo("/api/login/strava/callback"))
+
+        // then
+        assertNull(response)
+    }
+
+    @Test
+    fun `filter answers 401 to the paths around the login`() {
+        // given
+        val paths = listOf("/api/login", "/api/login/strava/", "/api/login/strava/callback/", "/api/login/stravax")
+
+        // when
+        val statuses = paths.map { filter.filter(requestTo(it))?.status }
+
+        // then
+        assertEquals(List(paths.size) { 401 }, statuses)
     }
 
     @Test

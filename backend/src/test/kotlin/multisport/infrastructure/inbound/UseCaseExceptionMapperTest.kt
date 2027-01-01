@@ -3,7 +3,6 @@ package multisport.infrastructure.inbound
 import multisport.application.GateAlreadyConfirmedException
 import multisport.application.GateNotFoundException
 import multisport.application.InvalidDateRangeException
-import multisport.application.InvalidPasswordException
 import multisport.application.InvalidWeekException
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
@@ -49,19 +48,6 @@ class UseCaseExceptionMapperTest {
         // then
         assertEquals(400, response.status)
         assertEquals(ErrorResponse("from (2026-12-02) is after to (2026-12-01)."), response.entity)
-    }
-
-    @Test
-    fun `a wrong password gives 401`() {
-        // given
-        val exception = InvalidPasswordException()
-
-        // when
-        val response = mapper.toResponse(exception)
-
-        // then
-        assertEquals(401, response.status)
-        assertEquals(ErrorResponse("Wrong password."), response.entity)
     }
 
     @Test
