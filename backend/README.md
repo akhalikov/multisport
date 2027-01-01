@@ -51,6 +51,7 @@ Five JSON endpoints in front of the engine. The shapes are fixed in
 | `GET /api/fitness?from=&to=`           | CTL / ATL / TSB per day, and the weekly 80/20 split             |
 | `GET /api/gates`                       | Gates S1–B3, the go / no-go call, this week's breaches          |
 | `POST /api/gates/{key}/confirmation`   | The athlete confirms a gate                                     |
+| `DELETE /api/session`                  | Logs out: removes the session cookie                            |
 
 Every path under `/api` needs the session cookie, except the login. `/q/health` stays open.
 `GET /api/login/strava` sends the browser to Strava. Strava sends it back to `/api/login/strava/callback`,

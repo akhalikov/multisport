@@ -3,7 +3,7 @@
 The **General** principles, **No dead code**, **Comments**, **Naming** and **Testing** sections of
 [`../backend/CLAUDE.md`](../backend/CLAUDE.md) apply here too. On top of them:
 
-- **The API contract is ADR 0009 / 0010 / 0017.** `src/api.ts` mirrors it by hand. Change the ADR, the
+- **The API contract is ADR 0009 / 0010 / 0017 / 0018.** `src/api.ts` mirrors it by hand. Change the ADR, the
   backend and `api.ts` together.
 - **No new dependency without a reason that a few lines cannot meet.** Runtime deps are React and the
   two Barlow fonts; charts are hand-drawn SVG; there is one page and no router.
