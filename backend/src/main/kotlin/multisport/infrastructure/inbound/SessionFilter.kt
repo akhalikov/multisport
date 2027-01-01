@@ -19,5 +19,9 @@ class SessionFilter(private val sessionCookie: SessionCookie) {
 
     // Every path under /api is closed unless it is listed here, so a new resource is protected by default.
     private fun isProtected(path: String): Boolean =
-        (path == "/api" || path.startsWith("/api/")) && path != LoginResource.PATH
+        (path == "/api" || path.startsWith("/api/")) && path !in OPEN_PATHS
+
+    private companion object {
+        val OPEN_PATHS = setOf(LoginResource.PATH, LoginResource.CALLBACK_PATH)
+    }
 }

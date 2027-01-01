@@ -13,8 +13,6 @@ class GateAlreadyConfirmedException(gateKey: String) : UseCaseException("Gate $g
 class InvalidDateRangeException(from: LocalDate, to: LocalDate) :
     UseCaseException("from ($from) is after to ($to).")
 
-class InvalidPasswordException : UseCaseException("Wrong password.")
-
 class InvalidWeekException(message: String) : UseCaseException(message)
 
 // Not a UseCaseException: its answer carries the findings, not only a message.

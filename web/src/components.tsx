@@ -16,11 +16,11 @@ const VERDICT_WORD: Record<Verdict, string> = {
 }
 
 // A Polish trail blaze: white, colour, white. The word on it carries the meaning, not the colour.
-export function Blaze({ verdict, size = 'large' }: { verdict: Verdict; size?: 'large' | 'small' }) {
+export function Blaze({ verdict }: { verdict: Verdict }) {
   return (
-    <div className={`blaze ${BLAZE_CLASS[verdict]}${size === 'small' ? ' small' : ''}`}>
+    <div className={`blaze ${BLAZE_CLASS[verdict]}`}>
       <span className="blaze-band" />
-      <span className="blaze-mark">{size === 'large' && <strong>{VERDICT_WORD[verdict]}</strong>}</span>
+      <span className="blaze-mark"><strong>{VERDICT_WORD[verdict]}</strong></span>
       <span className="blaze-band" />
     </div>
   )

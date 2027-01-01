@@ -14,7 +14,7 @@ import kotlin.test.assertTrue
 class SessionCookieTest {
     private val now = Instant.parse("2026-12-02T09:00:00Z")
     private val session = Session(now.plus(Duration.ofDays(30)))
-    private val sessionCookie = SessionCookie(Clock.fixed(now, ZoneOffset.UTC), "correct-password")
+    private val sessionCookie = SessionCookie(Clock.fixed(now, ZoneOffset.UTC), "correct-secret")
 
     @Test
     fun `create returns a secure cookie that lasts as long as the session`() {
@@ -104,12 +104,12 @@ class SessionCookieTest {
     }
 
     @Test
-    fun `isValid rejects a cookie that another password signed`() {
+    fun `isValid rejects a cookie that another secret signed`() {
         // given
-        val cookieOfOtherPassword = SessionCookie(Clock.fixed(now, ZoneOffset.UTC), "other-password").create(session)
+        val cookieOfOtherSecret = SessionCookie(Clock.fixed(now, ZoneOffset.UTC), "other-secret").create(session)
 
         // when
-        val valid = sessionCookie.isValid(cookieOfOtherPassword.value)
+        val valid = sessionCookie.isValid(cookieOfOtherSecret.value)
 
         // then
         assertFalse(valid)
@@ -122,7 +122,7 @@ class SessionCookieTest {
         val clockAtSessionEnd = Clock.fixed(session.expiresAt, ZoneOffset.UTC)
 
         // when
-        val valid = SessionCookie(clockAtSessionEnd, "correct-password").isValid(cookie.value)
+        val valid = SessionCookie(clockAtSessionEnd, "correct-secret").isValid(cookie.value)
 
         // then
         assertFalse(valid)
@@ -135,7 +135,7 @@ class SessionCookieTest {
         val clockOneSecondBeforeSessionEnd = Clock.fixed(session.expiresAt.minusSeconds(1), ZoneOffset.UTC)
 
         // when
-        val valid = SessionCookie(clockOneSecondBeforeSessionEnd, "correct-password").isValid(cookie.value)
+        val valid = SessionCookie(clockOneSecondBeforeSessionEnd, "correct-secret").isValid(cookie.value)
 
         // then
         assertTrue(valid)

@@ -52,16 +52,17 @@ Five JSON endpoints in front of the engine. The shapes are fixed in
 | `GET /api/gates`                       | Gates S1–B3, the go / no-go call, this week's breaches          |
 | `POST /api/gates/{key}/confirmation`   | The athlete confirms a gate                                     |
 
-Every path under `/api` needs the session cookie, except `POST /api/login`. `/q/health` stays open.
-Send `{"password": "..."}` to the login. A right password gives 204 and the cookie. A wrong one gives 401.
-The design is in [ADR 0010](../docs/adr/0010-protect-the-api-with-one-password-and-a-session-cookie.md).
+Every path under `/api` needs the session cookie, except the login. `/q/health` stays open.
+`GET /api/login/strava` sends the browser to Strava. Strava sends it back to `/api/login/strava/callback`,
+which sets the cookie for the one allowed athlete. The design is in
+[ADR 0017](../docs/adr/0017-log-in-with-strava-only.md).
 
 TSS is computed on every read, from the thresholds in `athletes`.
 
 The build and the API tests need Docker. Before compiling, `generateJooqClasses`
 (`dev.monosoul.jooq-docker`) starts a throwaway Postgres 16, runs the Flyway migrations and generates
 the jOOQ classes; it reruns only when a migration changes. In the tests, Dev Services starts its own
-Postgres and Flyway migrates it. API tests log in through `TestSession`: call
+Postgres and Flyway migrates it. API tests get their session from `TestSession`: call
 `testSession.given()` instead of `given()`.
 
 ## Configuration
@@ -71,12 +72,15 @@ port 5433).
 
 | Env var        | Default                                                              |
 |----------------|----------------------------------------------------------------------|
-| `APP_PASSWORD` | *(none — the app does not start without it)*                         |
+| `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET` | *(none)*; from [strava.com/settings/api](https://www.strava.com/settings/api) |
+| `STRAVA_ATHLETE_ID` | *(none)*; the only athlete who can log in                       |
+| `SESSION_SECRET` | *(none)*; signs the session cookie, from `openssl rand -hex 32`    |
+| `APP_URL`      | *(none)*; where the browser opens the app, without a slash at the end. Locally `http://localhost:5173` |
 | `JOOQ_DB_HOST` | *(none — codegen starts a container)*; set only by the Docker build  |
 
-`APP_PASSWORD` is the login password. It is also the key that signs the session cookie, so use a long
-random one, for example from `openssl rand -hex 24`. Keep it in a password manager. For
-`./gradlew quarkusDev`, put it in the git-ignored `backend/.env`. The tests set their own.
+The app does not start without the first five. For `./gradlew quarkusDev`, put them in the git-ignored
+`backend/.env`. Invented values are enough, unless you want to log in to the dashboard. The tests set their
+own. A new `SESSION_SECRET` ends every session.
 
 In production (Railway) the database comes from `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER` and
 `PGPASSWORD`, and the port from `PORT`. The image and the first deploy are in

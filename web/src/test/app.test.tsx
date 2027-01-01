@@ -22,12 +22,17 @@ const dashboardRoutes = {
   'GET /api/weeks/2026-12-07/sessions': () => json(200, week),
 }
 
+const loggedOutRoutes = Object.fromEntries(
+  Object.keys(dashboardRoutes).map((route) => [route, () => json(401, { message: 'Not logged in.' })]),
+)
+
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 9, 9, 0) })
 })
 
 afterEach(() => {
   vi.useRealTimers()
+  window.history.replaceState(null, '', '/')
 })
 
 describe('api', () => {
@@ -394,46 +399,48 @@ describe('Dashboard', () => {
     expect(todayCalls()).toBe(callsBefore + 1)
   })
 
-  it('shows the login on 401, then the dashboard after a good password', async () => {
+  it('shows the Strava login on 401', async () => {
     // given
-    let isLoggedIn = false
-    mockFetch({
-      ...Object.fromEntries(
-        Object.entries(dashboardRoutes).map(([route, answer]) => [route, () => (isLoggedIn ? answer() : json(401, { message: 'Not logged in.' }))]),
-      ),
-      'POST /api/login': ({ init }) => {
-        isLoggedIn = JSON.parse(String(init.body)).password === 'secret'
-        return isLoggedIn ? json(204) : json(401, { message: 'Wrong password.' })
-      },
-    })
-    render(<App />)
-    await userEvent.type(await screen.findByLabelText('Password'), 'secret')
+    mockFetch(loggedOutRoutes)
 
     // when
-    await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
+    render(<App />)
 
     // then
-    expect(await screen.findByText('Easy')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Multisport' })).toBeInTheDocument()
+    const login = await screen.findByRole('link', { name: 'Connect with Strava' })
+    expect(login).toHaveAttribute('href', '/api/login/strava')
+    expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy.html')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('shows the server message for a wrong password', async () => {
+  it.each([
+    ['denied', 'You did not approve the Strava login.'],
+    ['expired', 'The Strava login took too long. Try again.'],
+    ['not-allowed', 'This Strava account has no access.'],
+    ['failed', 'Strava did not answer as expected. Try again later.'],
+  ])('says why the Strava login failed: %s', async (reason, message) => {
     // given
-    mockFetch({
-      'GET /api/today': () => json(401, { message: 'Not logged in.' }),
-      'GET /api/season': () => json(401, { message: 'Not logged in.' }),
-      'GET /api/fitness': () => json(401, { message: 'Not logged in.' }),
-      'GET /api/gates': () => json(401, { message: 'Not logged in.' }),
-      'GET /api/weeks/2026-12-07/sessions': () => json(401, { message: 'Not logged in.' }),
-      'POST /api/login': () => json(401, { message: 'Wrong password.' }),
-    })
-    render(<App />)
-    await userEvent.type(await screen.findByLabelText('Password'), 'nope')
+    mockFetch(loggedOutRoutes)
+    window.history.replaceState(null, '', `/?login=${reason}`)
 
     // when
-    await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
+    render(<App />)
 
     // then
-    expect(await screen.findByRole('alert')).toHaveTextContent('Wrong password.')
+    expect(await screen.findByRole('alert')).toHaveTextContent(message)
+    expect(window.location.search).toBe('')
+  })
+
+  it.each(['made-up', 'toString'])('shows no message for the unknown reason %s', async (reason) => {
+    // given
+    mockFetch(loggedOutRoutes)
+    window.history.replaceState(null, '', `/?login=${reason}`)
+
+    // when
+    render(<App />)
+
+    // then
+    await screen.findByRole('link', { name: 'Connect with Strava' })
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
