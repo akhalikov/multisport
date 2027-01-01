@@ -48,9 +48,22 @@ Read on Jan 1, 2027, except where noted.
 | The app name must not contain "Strava" | Name it `Multisport` |
 
 The [API Agreement](https://www.strava.com/legal/api) (effective June 1, 2026; stored copy from
-October 2026) has no clause about using Strava as a login. It also makes the separate
-[API Policy](https://www.strava.com/legal/api_policy) binding. **That page did not load, so it is not
-checked.** Read it before the code starts.
+October 2026) and the [API Policy](https://www.strava.com/legal/api_policy) (effective June 1, 2026) have
+no clause about using Strava only as a login. Four rules of the policy matter here:
+
+- **No AI on Strava data** (5.3). Strava data may not reach any AI application. The Claude coach will read
+  Multisport's data. So Strava data must never enter the database or the coach's input. This is the
+  strongest reason for "login only".
+- **A privacy policy** (7.3, 6.5). The app must link to one, and it must say that Strava collects usage data.
+  The policy has no exception for an app with one user.
+- **Contact and account links** (2.4). The app must show a support contact and a link to the user's Strava
+  account.
+- **Keep data for at most 7 days** (6.2). Section 5.4 keeps nothing.
+
+One point is open to reading. Section 5.3 also bans the API "in connection with" the operation of an AI
+application. Here the coach runs outside the app and never sees Strava data, so this design reads the
+rule as met. Strava decides in its sole discretion. If it disagrees, it can close the API app, and the
+password still works.
 
 ## 4. Approaches
 
@@ -89,7 +102,13 @@ They end in the session cookie from ADR 0010.
   Password
   [____________________]
   [ Log in ]
+
+  Privacy · My Strava account
 ```
+
+**Privacy** opens a short static page, `/privacy.html`. It says what the login reads (the athlete summary
+that Strava sends), that nothing from it is stored, how to remove the approval, that Strava collects usage
+data, and where to ask questions (the issues page of this repo).
 
 If the Strava login fails, the same screen shows one line above the button:
 
@@ -181,7 +200,8 @@ touch the Strava login, invented values are enough on the Mac. Tests set their o
   The 30-day lifetime stays in one place.
 - `infrastructure/inbound/`: one resource for the two endpoints, and the state cookie.
 - `infrastructure/outbound/`: a Strava client that swaps the code. It uses the JDK's HTTP client.
-- `web/`: the button, the divider and the error line in `LoginScreen.tsx`, plus the official SVG.
+- `web/`: the button, the divider, the error line and the two links in `LoginScreen.tsx`, the official SVG,
+  and `public/privacy.html`.
 
 ## 6. What changes for security
 
@@ -213,6 +233,7 @@ Artur does these steps **before he merges that PR**, because the app does not st
 
 ## 9. To approve
 
-1. Strava is for login only. Training data stays with Garmin.
+1. Strava is for login only. Training data stays with Garmin, and no Strava data reaches the coach.
 2. The password stays as a backup.
 3. Approach A: our own flow, no new dependency.
+4. A short public privacy page, because Strava's API Policy asks for one.
