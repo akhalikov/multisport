@@ -285,11 +285,6 @@ p {
   background: var(--no-data);
 }
 
-.blaze.small {
-  min-height: 3.2rem;
-  width: 4.6rem;
-}
-
 .figures {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -584,13 +579,16 @@ td:first-child {
   gap: 1rem;
 }
 
-.login input {
-  width: 100%;
-  padding: 0.7rem 0.9rem;
-  border: 2px solid var(--hairline);
-  border-radius: 8px;
-  background: var(--surface);
-  min-height: 48px;
+.strava-login {
+  justify-self: start;
+}
+
+.strava-login img {
+  display: block;
+}
+
+.login .muted a {
+  color: inherit;
 }
 
 .visually-hidden {

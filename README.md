@@ -39,10 +39,18 @@ One Docker image serves both. It runs on Railway.
 
 You need JDK 21, Node 22 and a running Docker.
 
-**1. Set a login password** (once):
+**1. Write the login settings** (once). The login uses Strava, so put in the values of your own
+[Strava API app](https://www.strava.com/settings/api), with `localhost` as its callback domain, and your
+Strava athlete ID. The numbers below only let the backend start:
 
 ```bash
-echo "APP_PASSWORD=$(openssl rand -hex 24)" > backend/.env
+cat > backend/.env <<EOF
+APP_URL=http://localhost:5173
+SESSION_SECRET=$(openssl rand -hex 32)
+STRAVA_CLIENT_ID=1
+STRAVA_CLIENT_SECRET=change-me
+STRAVA_ATHLETE_ID=1
+EOF
 ```
 
 **2. Start the backend** on http://localhost:8080. It starts its own Postgres in Docker and creates
@@ -61,7 +69,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173 in Chrome or Firefox and log in with the password from `backend/.env`.
+Open http://localhost:5173 in Chrome or Firefox and log in with Strava.
 
 A new database has no athlete and no training data, so most panels show an error at first. That is
 expected: the repo ships no personal data.
