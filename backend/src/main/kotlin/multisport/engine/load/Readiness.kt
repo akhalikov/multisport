@@ -13,7 +13,7 @@ data class RecoveryDay(
 )
 
 enum class ReadinessVerdict(val severity: Int) {
-    GO(0), EASY(1), REST(2), INSUFFICIENT_DATA(-1)
+    GO(0), EASY(1), REST(2), TIME_OFF(3), INSUFFICIENT_DATA(-1)
 }
 
 data class Readiness(
@@ -45,6 +45,7 @@ object ReadinessCalculator {
         dailyTss: Map<LocalDate, Double>,
         recovery: List<RecoveryDay>,
         legsSore: Boolean? = null,
+        timeOff: List<TimeOffPeriod> = emptyList(),
     ): Readiness {
         val reasons = mutableListOf<Pair<ReadinessVerdict, String>>()
 
@@ -59,6 +60,12 @@ object ReadinessCalculator {
         val hasLoadHistory = historyDays >= MIN_HISTORY_DAYS && chronicWeeklyTss >= MIN_CHRONIC_WEEKLY_TSS
         val acwr = if (hasLoadHistory) acuteTss / chronicWeeklyTss else null
 
+        val easyReturn = TimeOff.easyReturn(timeOff, today)
+        if (easyReturn != null) {
+            reasons += ReadinessVerdict.EASY to
+                "Day ${easyReturn.dayBack} of ${easyReturn.easyDays} back after ${easyReturn.daysOff} days off. Keep it easy."
+        }
+
         if (acwr != null) {
             when {
                 acwr > ACWR_REST -> reasons += ReadinessVerdict.REST to
@@ -66,7 +73,7 @@ object ReadinessCalculator {
                 acwr > ACWR_EASY -> reasons += ReadinessVerdict.EASY to
                     "Load is climbing fast: ${acwr.format(2)}× your usual week. Keep today easy."
                 acwr < ACWR_LOW -> reasons += ReadinessVerdict.GO to
-                    "Light week so far (${acwr.format(2)}× usual). Fresh — fine for quality if the plan says so."
+                    "Light week so far (${acwr.format(2)}× usual).${if (easyReturn == null) " Fresh — fine for quality if the plan says so." else ""}"
                 else -> reasons += ReadinessVerdict.GO to
                     "Load is in your normal range (${acwr.format(2)}× usual week)."
             }
@@ -112,7 +119,12 @@ object ReadinessCalculator {
         }
 
         val hasNoData = dailyTss.isEmpty() && lastNight == null && legsSore == null
-        val verdict = if (hasNoData) ReadinessVerdict.INSUFFICIENT_DATA else reasons.maxBy { it.first.severity }.first
+        val periodsToday = TimeOff.periodsWithoutTraining(timeOff, today)
+        if (periodsToday.isNotEmpty()) {
+            reasons.clear()
+            periodsToday.forEach { reasons += ReadinessVerdict.TIME_OFF to "Time off: ${it.type.name.lowercase()} since ${it.firstDay}." }
+        }
+        val verdict = if (hasNoData && periodsToday.isEmpty()) ReadinessVerdict.INSUFFICIENT_DATA else reasons.maxBy { it.first.severity }.first
 
         return Readiness(
             date = today,

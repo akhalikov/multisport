@@ -736,3 +736,75 @@ td:first-child {
 .steps li + li {
   margin-top: 0.3rem;
 }
+
+.time-off-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.time-off-list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+
+.time-off-list li {
+  display: grid;
+  grid-template-columns: 6rem 15rem 8rem 1fr auto;
+  gap: 0.2rem 1rem;
+  align-items: center;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.time-off-list [role='alert'] {
+  grid-column: 1 / -1;
+}
+
+.time-off-form {
+  width: 38rem;
+  max-width: calc(100vw - 2rem);
+  padding: 1.75rem 2rem;
+  border: 0;
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.time-off-form::backdrop {
+  background: rgb(16 24 28 / 0.5);
+}
+
+.time-off-form label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+
+.time-off-form input {
+  min-height: 44px;
+  padding: 0 0.7rem;
+  border: 1px solid var(--ink-2);
+  border-radius: 8px;
+  background: var(--page);
+  font-weight: 400;
+}
+
+.time-off-dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.week-day.time-off {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--surface) 0 8px,
+    color-mix(in srgb, var(--ink) 8%, var(--surface)) 8px 16px
+  );
+}
+
+.chart .time-off rect {
+  fill: var(--ink);
+  opacity: 0.1;
+}

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from 'react'
+import type { TimeOff } from './api'
 import { formatDayShort, formatNumber, parseDate } from './format'
+import { lastKnownDay, TIME_OFF_WORD, timeOffOn } from './timeOff'
 
 export interface Series {
   label: string
@@ -12,6 +14,7 @@ interface Props {
   dates: string[]
   series: Series[]
   showZero?: boolean
+  timeOff?: TimeOff[]
 }
 
 const DEFAULT_WIDTH = 640
@@ -40,7 +43,7 @@ function useWidth(element: RefObject<HTMLElement>): number {
   return width
 }
 
-export function LineChart({ title, dates, series, showZero = false }: Props) {
+export function LineChart({ title, dates, series, showZero = false, timeOff = [] }: Props) {
   const figureRef = useRef<HTMLElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
@@ -56,6 +59,22 @@ export function LineChart({ title, dates, series, showZero = false }: Props) {
   const plotHeight = HEIGHT - PAD.top - PAD.bottom
   const x = (index: number) => PAD.left + (dates.length < 2 ? 0 : (index / (dates.length - 1)) * plotWidth)
   const y = (value: number) => PAD.top + (1 - (value - yMin) / (yMax - yMin || 1)) * plotHeight
+
+  const lastDate = dates[dates.length - 1]
+  const dayWidth = dates.length < 2 ? plotWidth : plotWidth / (dates.length - 1)
+  const timeOffBands = timeOff
+    .filter((period) => period.firstDay <= lastDate && lastKnownDay(period, lastDate) >= dates[0])
+    .map((period, position, shownPeriods) => {
+      const firstIndex = dates.findIndex((date) => date >= period.firstDay)
+      const lastIndex = dates.filter((date) => date <= lastKnownDay(period, lastDate)).length - 1
+      const left = Math.max(PAD.left, x(firstIndex) - dayWidth / 2)
+      const right = Math.min(PAD.left + plotWidth, x(lastIndex) + dayWidth / 2)
+      const label = TIME_OFF_WORD[period.type]
+      const row = shownPeriods
+        .slice(0, position)
+        .filter((other) => other.firstDay <= lastKnownDay(period, lastDate) && lastKnownDay(other, lastDate) >= period.firstDay).length
+      return { id: period.id, left, width: right - left, row, label: right - left >= label.length * 6 ? label : null }
+    })
 
   const monthStarts = dates
     .map((date, index) => ({ date, index }))
@@ -101,6 +120,16 @@ export function LineChart({ title, dates, series, showZero = false }: Props) {
         onKeyDown={onKeyDown}
         onBlur={() => setActiveIndex(null)}
       >
+        {timeOffBands.map((band) => (
+          <g key={band.id} className="time-off">
+            <rect x={band.left} y={PAD.top} width={band.width} height={plotHeight} />
+            {band.label && (
+              <text x={band.left + band.width / 2} y={PAD.top + 12 * (band.row + 1)} textAnchor="middle">
+                {band.label}
+              </text>
+            )}
+          </g>
+        ))}
         <g className="grid">
           {ticks.map((tick) => (
             <g key={tick}>
@@ -148,7 +177,9 @@ export function LineChart({ title, dates, series, showZero = false }: Props) {
           style={{ left: `${tooltipLeftPercent}%`, transform: `translateX(${tooltipLeftPercent > 60 ? '-105%' : '5%'})` }}
           aria-live="polite"
         >
-          <div className="muted small">{formatDayShort(dates[activeIndex])}</div>
+          <div className="muted small">
+            {[formatDayShort(dates[activeIndex]), ...timeOffOn(dates[activeIndex], timeOff, lastDate).map((period) => TIME_OFF_WORD[period.type])].join(' · ')}
+          </div>
           {series.map((line) => (
             <div className="row" key={line.label}>
               <span className="legend">

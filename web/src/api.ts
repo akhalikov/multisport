@@ -1,8 +1,8 @@
-// Shapes from ADR 0009 (the engine API) and ADR 0017 and 0018 (login and logout) and ADR 0019 (Garmin sync).
+// Shapes from ADR 0009 (the engine API) and ADR 0017 and 0018 (login and logout) and ADR 0019 (Garmin sync) and ADR 0020 (time off).
 
-export type Verdict = 'GO' | 'EASY' | 'REST' | 'INSUFFICIENT_DATA'
+export type Verdict = 'GO' | 'EASY' | 'REST' | 'INSUFFICIENT_DATA' | 'TIME_OFF'
 
-export type Call = 'GO' | 'GO_EASY' | 'MOVE' | 'NO_GO' | 'NO_CALL'
+export type Call = 'GO' | 'GO_EASY' | 'MOVE' | 'NO_GO' | 'NO_CALL' | 'OFF'
 
 export interface TodaySession {
   session: PlannedSession
@@ -188,6 +188,20 @@ export interface GarminSync {
   lastSuccessAt: string | null
 }
 
+export type TimeOffType = 'SICKNESS' | 'INJURY' | 'TRAVEL' | 'FAMILY' | 'OTHER'
+
+export interface NewTimeOff {
+  type: TimeOffType
+  firstDay: string
+  lastDay: string | null
+  note: string | null
+}
+
+export interface TimeOff extends NewTimeOff {
+  id: number
+  allowsTraining: boolean
+}
+
 export class NotLoggedInError extends Error {}
 
 export class ApiError extends Error {
@@ -234,6 +248,11 @@ export const api = {
   getWeekSessions: (monday: string) => request<WeekSessions>(`/api/weeks/${monday}/sessions`),
   getGarminSync: () => request<GarminSync>('/api/garmin-sync'),
   createGarminSync: () => request<void>('/api/garmin-sync', { method: 'POST' }),
+  getTimeOff: () => request<TimeOff[]>('/api/time-off'),
+  createTimeOff: (period: NewTimeOff) => request<TimeOff>('/api/time-off', { method: 'POST', body: JSON.stringify(period) }),
+  updateTimeOff: (id: number, period: NewTimeOff) =>
+    request<TimeOff>(`/api/time-off/${id}`, { method: 'PUT', body: JSON.stringify(period) }),
+  deleteTimeOff: (id: number) => request<void>(`/api/time-off/${id}`, { method: 'DELETE' }),
   createGateConfirmation: (gateKey: string) =>
     request<GateConfirmation>(`/api/gates/${encodeURIComponent(gateKey)}/confirmation`, { method: 'POST' }),
   deleteSession: () => request<void>('/api/session', { method: 'DELETE' }),

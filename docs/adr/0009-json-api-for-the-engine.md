@@ -31,6 +31,8 @@ Five endpoints under `/api`. Each calls exactly one use case.
 [ADR 0019](0019-sync-garmin-inside-the-app-with-the-personal-api.md) adds `GET /api/garmin-sync`.
 `POST /api/garmin-sync` starts that sync by hand. It answers 204 and the sync runs in the background:
 `running` in the `GET` is `true` until it ends. A second manual sync within five minutes gets 429.
+[ADR 0020](0020-register-time-off.md) adds `GET` and `POST /api/time-off`, and `PUT` and `DELETE /api/time-off/{id}`.
+`GET /api/today` can answer the verdict `TIME_OFF`, and the call `OFF` for each session.
 
 ### Rules for every endpoint
 

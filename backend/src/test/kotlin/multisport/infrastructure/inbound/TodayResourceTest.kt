@@ -3,6 +3,8 @@ package multisport.infrastructure.inbound
 import io.quarkus.test.junit.QuarkusTest
 import jakarta.inject.Inject
 import multisport.engine.Sport
+import multisport.engine.load.TimeOffPeriod
+import multisport.engine.load.TimeOffType
 import multisport.engine.plan.PlannedSession
 import multisport.engine.plan.SessionKind
 import multisport.infrastructure.outbound.ActivityTestRepository
@@ -12,9 +14,11 @@ import multisport.infrastructure.outbound.FixedClockProducer
 import multisport.infrastructure.outbound.PlannedSessionRepository
 import multisport.infrastructure.outbound.RecoveryTestRepository
 import multisport.infrastructure.outbound.TestDatabase
+import multisport.infrastructure.outbound.TimeOffRepository
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @QuarkusTest
@@ -37,6 +41,9 @@ class TodayResourceTest {
 
     @Inject
     lateinit var plannedSessionRepository: PlannedSessionRepository
+
+    @Inject
+    lateinit var timeOffRepository: TimeOffRepository
 
     @Inject
     lateinit var testSession: TestSession
@@ -88,5 +95,28 @@ class TodayResourceTest {
         assertEquals("GO_EASY", json.getString("sessions[0].call"))
         assertEquals("EASY_RIDE", json.getString("sessions[0].swap.kind"))
         assertEquals(3600, json.getInt("sessions[0].swap.durationS"))
+    }
+
+    @Test
+    fun `get returns TIME_OFF and calls the session off during an open sickness period`() {
+        // given
+        val today = FixedClockProducer.TODAY
+        val athlete = athleteRepository.getAthlete()
+        timeOffRepository.create(athlete.athleteId, TimeOffPeriod(TimeOffType.SICKNESS, today.minusDays(2)))
+        plannedSessionRepository.updateWeek(
+            athlete.athleteId, today.minusDays(2),
+            listOf(PlannedSession(today, SessionKind.QUALITY_RIDE, 90 * 60)),
+        )
+
+        // when
+        val response = testSession.given().get("/api/today")
+
+        // then
+        assertEquals(200, response.statusCode)
+        val json = response.jsonPath()
+        assertEquals("TIME_OFF", json.getString("verdict"))
+        assertEquals(listOf("Time off: sickness since 2026-11-30."), json.getList("reasons"))
+        assertEquals("OFF", json.getString("sessions[0].call"))
+        assertNull(json.get("sessions[0].swap"))
     }
 }

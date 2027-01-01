@@ -96,6 +96,18 @@ class DailyCallTest {
     }
 
     @Test
+    fun `time off turns every session off, without a swap`() {
+        // given
+        val walk = PlannedSession(today, SessionKind.WALK, 45 * 60)
+
+        // when
+        val calls = DailyCall.of(ReadinessVerdict.TIME_OFF, listOf(qualityRide, walk))
+
+        // then
+        assertEquals(listOf(SessionCall(qualityRide, Call.OFF, null), SessionCall(walk, Call.OFF, null)), calls)
+    }
+
+    @Test
     fun `no data gives no call`() {
         // when
         val calls = DailyCall.of(ReadinessVerdict.INSUFFICIENT_DATA, listOf(qualityRide))

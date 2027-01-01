@@ -3,7 +3,7 @@ package multisport.engine.plan
 import multisport.engine.Sport
 import multisport.engine.load.ReadinessVerdict
 
-enum class Call { GO, GO_EASY, MOVE, NO_GO, NO_CALL }
+enum class Call { GO, GO_EASY, MOVE, NO_GO, NO_CALL, OFF }
 
 data class SessionCall(val session: PlannedSession, val call: Call, val swap: PlannedSession?)
 
@@ -18,6 +18,7 @@ object DailyCall {
     private fun callFor(verdict: ReadinessVerdict, session: PlannedSession): SessionCall = when (verdict) {
         ReadinessVerdict.GO -> SessionCall(session, Call.GO, null)
         ReadinessVerdict.INSUFFICIENT_DATA -> SessionCall(session, Call.NO_CALL, null)
+        ReadinessVerdict.TIME_OFF -> SessionCall(session, Call.OFF, null)
         ReadinessVerdict.REST ->
             if (session.kind == SessionKind.REST || session.kind == SessionKind.WALK) SessionCall(session, Call.GO, null)
             else SessionCall(session, Call.NO_GO, PlannedSession(session.date, SessionKind.REST, 0, title = "Rest, or an easy walk"))
