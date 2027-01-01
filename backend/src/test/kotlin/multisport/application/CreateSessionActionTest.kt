@@ -1,6 +1,9 @@
 package multisport.application
 
+import multisport.infrastructure.outbound.StravaClient
 import org.junit.jupiter.api.Test
+import org.mockito.BDDMockito.given
+import org.mockito.Mockito.mock
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
@@ -9,36 +12,42 @@ import kotlin.test.assertFailsWith
 
 class CreateSessionActionTest {
     private val clock = Clock.fixed(Instant.parse("2026-12-02T09:00:00Z"), ZoneOffset.UTC)
-    private val action = CreateSessionAction(clock, "correct-password")
+    private val stravaClient = mock(StravaClient::class.java)
+    private val action = CreateSessionAction(clock, stravaClient, allowedAthleteId = 1001)
 
     @Test
-    fun `create opens a session for 30 days when the password is right`() {
+    fun `create opens a session for 30 days for the allowed athlete`() {
+        // given
+        given(stravaClient.getAthleteId("code")).willReturn(1001)
+
         // when
-        val session = action.create(CreateSessionAction.Params("correct-password"))
+        val session = action.create(CreateSessionAction.Params("code"))
 
         // then
         assertEquals(Session(Instant.parse("2027-01-01T09:00:00Z")), session)
     }
 
     @Test
-    fun `create fails for a wrong password`() {
+    fun `create fails for another athlete`() {
+        // given
+        given(stravaClient.getAthleteId("code")).willReturn(1002)
+
         // when
-        val exception = assertFailsWith<InvalidPasswordException> {
-            action.create(CreateSessionAction.Params("wrong-password"))
-        }
+        val result = runCatching { action.create(CreateSessionAction.Params("code")) }
 
         // then
-        assertEquals("Wrong password.", exception.message)
+        assertFailsWith<AthleteNotAllowedException> { result.getOrThrow() }
     }
 
     @Test
-    fun `create fails for a password that only starts like the right one`() {
+    fun `create fails when Strava gives no athlete`() {
+        // given
+        given(stravaClient.getAthleteId("code")).willReturn(null)
+
         // when
-        val exception = assertFailsWith<InvalidPasswordException> {
-            action.create(CreateSessionAction.Params("correct-password-and-more"))
-        }
+        val result = runCatching { action.create(CreateSessionAction.Params("code")) }
 
         // then
-        assertEquals("Wrong password.", exception.message)
+        assertFailsWith<StravaLoginFailedException> { result.getOrThrow() }
     }
 }
