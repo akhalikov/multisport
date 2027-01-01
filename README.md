@@ -1,48 +1,85 @@
 # Multisport
 
-A personal training engine for one athlete working through a goal stack: a long gravel time
-attempt, a sprint triathlon, then an IRONMAN 70.3. It reads Garmin data and answers the questions
-of the morning and the season:
+A personal training engine. It reads one athlete's Garmin data and answers three questions every
+morning: **How ready am I? What is today's session? What does the week look like?**
 
-- **Today** — go, easy or rest, with the reasons (training load, HRV, sleep, a "legs sore?" check)
-- **Fitness** — fitness, fatigue and form (CTL / ATL / TSB) and the weekly easy-vs-hard split
-- **Season** — the planned weeks: block, hours per sport, events
-- **Gates** — a ladder of benchmarks to the 70.3, with a go / no-go date
+The plan covers several goals in a row: a long gravel time attempt, a sprint triathlon, then an
+IRONMAN 70.3.
 
-## How it fits together
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/superpowers/screenshots/2026-12-16-top-dark.png">
+  <img alt="The dashboard: readiness, today's session and this week, with invented data" src="docs/superpowers/screenshots/2026-12-16-top-light.png">
+</picture>
+
+## What it shows
+
+- **Readiness**: go, easy or rest, with the reasons (training load, heart rate variability, sleep,
+  and how the legs feel).
+- **Today's session**: the planned steps, and whether to do the session. On a tired day it can
+  offer an easier swap.
+- **This week**: the sessions, day by day. A week that breaks a training rule is refused.
+- **Fitness**: fitness, fatigue and form over time.
+- **Season**: the planned weeks up to each goal, with hours per sport.
+- **Easy vs hard**: how each week splits between easy and hard training.
+- **Gates**: benchmarks on the way to the 70.3, with a go / no-go date.
+
+## How it works
 
 ```
-Garmin ──▶ pipeline/ (Python, runs on a Mac) ──▶ Postgres ◀── backend/ (Kotlin + Quarkus) ◀── web/ (React)
-                                                                  └─ engine: pure Kotlin
+Garmin data ──▶ Postgres ◀──▶ Backend (training engine + JSON API) ◀──▶ Web dashboard
 ```
 
-| Folder | What | Read first |
-|---|---|---|
-| `backend/` | Kotlin + Quarkus + jOOQ + Flyway. Hexagonal: `engine` (domain, pure Kotlin), `application` (Actions / Queries), `infrastructure` (REST in, jOOQ out) | [backend/README.md](backend/README.md), [backend/CLAUDE.md](backend/CLAUDE.md) |
-| `web/` | A desktop dashboard, React + Vite + TypeScript, hand-drawn SVG charts | [web/README.md](web/README.md) |
-| `pipeline/` | Garmin → Postgres ingest: every activity type plus daily recovery. GPS is never stored | [pipeline/README.md](pipeline/README.md) |
-| `docs/adr/` | Architecture Decision Records — the why behind each choice | [docs/adr/README.md](docs/adr/README.md) |
+- **[Backend](backend/README.md)**: Kotlin, Quarkus, jOOQ and Flyway. The training engine is plain
+  Kotlin, with no database or web code in it. It computes the answers on every read.
+- **[Web](web/README.md)**: a desktop dashboard in React and TypeScript, with hand-drawn SVG charts.
 
-One Docker image serves the dashboard and the API from one origin, on Railway
-([ADR 0012](docs/adr/0012-deploy-one-docker-image-to-railway.md)). The plan to go live is in
-[docs/go-live-plan.md](docs/go-live-plan.md).
+One Docker image serves both. It runs on Railway.
 
 ## Run it locally
 
-Needs JDK 21, Node 22 and Docker.
+You need JDK 21, Node 22 and a running Docker.
+
+**1. Set a login password** (once):
 
 ```bash
-cd backend && ./gradlew quarkusDev     # API on :8080; Dev Services starts Postgres; needs APP_PASSWORD in backend/.env
-cd web && npm install && npm run dev   # dashboard on :5173, proxies /api to :8080
+echo "APP_PASSWORD=$(openssl rand -hex 24)" > backend/.env
 ```
 
-`./gradlew build` generates the jOOQ classes against a throwaway Postgres (Docker) and runs all tests.
+**2. Start the backend** on http://localhost:8080. It starts its own Postgres in Docker and creates
+the tables:
 
-## Personal data
+```bash
+cd backend
+./gradlew quarkusDev
+```
 
-The code holds no personal data: no athlete row, no thresholds, no readings. The athlete row is
-inserted by hand into each database ([ADR 0014](docs/adr/0014-split-the-code-into-a-public-repo.md)).
-The training notes and health records live in a separate private repo.
+**3. Start the dashboard** in a second terminal:
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+Open http://localhost:5173 in Chrome or Firefox and log in with the password from `backend/.env`.
+
+A new database has no athlete and no training data, so most panels show an error at first. That is
+expected: the repo ships no personal data.
+
+## Run the tests
+
+```bash
+cd backend && ./gradlew build   # needs Docker
+```
+
+```bash
+cd web && npm test
+```
+
+## Privacy
+
+This repo holds code only. Training notes, health records and the athlete's own numbers are kept
+outside it. GPS positions are never stored, not even in the database.
 
 ## Licence
 
