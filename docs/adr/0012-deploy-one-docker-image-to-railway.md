@@ -1,6 +1,7 @@
 # 0012 — Deploy one Docker image to Railway, built with a throwaway Postgres for jOOQ
 
-- **Status**: Proposed
+- **Status**: Proposed. Superseded in part by
+  [0019](0019-sync-garmin-inside-the-app-with-the-personal-api.md) (point 7, the daily sync with launchd)
 - **Date**: 2026-12-03
 
 ## Context

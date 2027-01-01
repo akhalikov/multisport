@@ -1,6 +1,7 @@
 # 0008 — Host the app on Railway; ingest from the Mac; strip GPS at ingest
 
-- **Status**: Proposed
+- **Status**: Proposed. Superseded in part by
+  [0019](0019-sync-garmin-inside-the-app-with-the-personal-api.md) (point 2, ingest on the Mac)
 - **Date**: 2026-12-01
 - **Supersedes**: [0003](0003-home-server-docker-compose-postgres-grafana.md) for the app. The home
   server keeps running the v1 stack until the web dashboard replaces it (see Consequences).

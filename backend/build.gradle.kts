@@ -36,6 +36,9 @@ dependencies {
     implementation("io.quarkus:quarkus-jdbc-postgresql")
     implementation("io.quarkus:quarkus-flyway")
 
+    // the daily Garmin sync (ADR 0019)
+    implementation("io.quarkus:quarkus-scheduler")
+
     // /q/health endpoints (readiness includes a DB connection check)
     implementation("io.quarkus:quarkus-smallrye-health")
 
