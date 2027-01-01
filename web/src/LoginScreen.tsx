@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Blaze } from './components'
 
 const FAILURE_MESSAGES = new Map([
   ['denied', 'You did not approve the Strava login.'],
@@ -17,7 +16,6 @@ export function LoginScreen() {
 
   return (
     <main className="login">
-      <Blaze verdict="GO" size="small" />
       <h1>Multisport</h1>
       {failureMessage && <p role="alert">{failureMessage}</p>}
       <a className="strava-login" href="/api/login/strava">
