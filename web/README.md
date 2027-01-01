@@ -22,7 +22,7 @@ accept it on `http://localhost`; Safari may not — use Chrome for local develop
 ## Layout
 
 - `src/api.ts` — the API types (copied from ADR 0009 / 0017) and one `request` function
-- `src/App.tsx` — the dashboard grid and the login switch
+- `src/App.tsx` — the dashboard grid and the login switch (`LogoutButton.tsx` ends the session)
 - `src/panels/` — one file per section (fitness charts and weekly intensity share one load)
 - `src/LineChart.tsx` — the fitness and form charts (SVG, crosshair tooltip, arrow keys)
 - `src/test/` — tests and fixtures. `fixtures/season.json` is real engine output; the others follow

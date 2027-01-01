@@ -44,3 +44,4 @@ before this convention existed — the greenfield build and the shipped pipeline
 | [0015](0015-store-planned-sessions-and-check-each-week.md) | Store planned sessions a week at a time, and refuse a week that breaks the rules | 2026-12-09 | Proposed |
 | [0016](0016-give-a-daily-go-or-no-go-for-the-planned-session.md) | Give a daily go / no-go for the planned session, and lead the dashboard with it | 2026-12-16 | Proposed |
 | [0017](0017-log-in-with-strava-only.md) | Log in with Strava only, and sign sessions with their own secret | 2027-01-01 | Proposed |
+| [0018](0018-log-out-from-the-dashboard.md) | Log out from the dashboard | 2027-01-01 | Proposed |

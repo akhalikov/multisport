@@ -399,6 +399,47 @@ describe('Dashboard', () => {
     expect(todayCalls()).toBe(callsBefore + 1)
   })
 
+  it('shows the login screen after logging out', async () => {
+    // given
+    const fetchMock = mockFetch({ ...dashboardRoutes, 'DELETE /api/session': () => json(204) })
+    render(<App />)
+    await screen.findByText('Easy')
+
+    // when
+    await userEvent.click(screen.getByRole('button', { name: 'Log out' }))
+
+    // then
+    expect(await screen.findByRole('link', { name: 'Connect with Strava' })).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledWith('/api/session', expect.objectContaining({ method: 'DELETE' }))
+  })
+
+  it('shows the login screen when the session had already ended at the logout', async () => {
+    // given
+    mockFetch({ ...dashboardRoutes, 'DELETE /api/session': () => json(401, { message: 'Not logged in.' }) })
+    render(<App />)
+    await screen.findByText('Easy')
+
+    // when
+    await userEvent.click(screen.getByRole('button', { name: 'Log out' }))
+
+    // then
+    expect(await screen.findByRole('link', { name: 'Connect with Strava' })).toBeInTheDocument()
+  })
+
+  it('stays on the dashboard and says so when the logout fails', async () => {
+    // given
+    mockFetch({ ...dashboardRoutes, 'DELETE /api/session': () => json(500) })
+    render(<App />)
+    await screen.findByText('Easy')
+
+    // when
+    await userEvent.click(screen.getByRole('button', { name: 'Log out' }))
+
+    // then
+    expect(await screen.findByRole('alert')).toHaveTextContent('You are still logged in. The server answered 500.')
+    expect(screen.getByText('Easy')).toBeInTheDocument()
+  })
+
   it('shows the Strava login on 401', async () => {
     // given
     mockFetch(loggedOutRoutes)

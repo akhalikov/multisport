@@ -1,4 +1,4 @@
-// Shapes from ADR 0009 (the engine API) and ADR 0017 (login).
+// Shapes from ADR 0009 (the engine API) and ADR 0017 and 0018 (login and logout).
 
 export type Verdict = 'GO' | 'EASY' | 'REST' | 'INSUFFICIENT_DATA'
 
@@ -209,6 +209,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (!response.ok) {
     throw new ApiError((await messageOf(response)) ?? `The server answered ${response.status}.`, response.status)
   }
+  if (response.status === 204) return undefined as T
   return (await response.json()) as T
 }
 
@@ -225,4 +226,5 @@ export const api = {
   getWeekSessions: (monday: string) => request<WeekSessions>(`/api/weeks/${monday}/sessions`),
   createGateConfirmation: (gateKey: string) =>
     request<GateConfirmation>(`/api/gates/${encodeURIComponent(gateKey)}/confirmation`, { method: 'POST' }),
+  deleteSession: () => request<void>('/api/session', { method: 'DELETE' }),
 }

@@ -3,6 +3,7 @@ import { api } from './api'
 import { LoadState } from './components'
 import { addDays, formatDayLong, mondayOf, toIsoDate } from './format'
 import { LoginScreen } from './LoginScreen'
+import { LogoutButton } from './LogoutButton'
 import { FitnessCharts, IntensityWeeks, RangeButtons } from './panels/FitnessPanels'
 import { GatesPanel } from './panels/GatesPanel'
 import { SeasonPanel } from './panels/SeasonPanel'
@@ -38,7 +39,10 @@ function Dashboard() {
     <div className="dashboard">
       <header className="dashboard-header">
         <h1>Multisport</h1>
-        <p className="muted">{formatDayLong(today)}</p>
+        <div className="header-side">
+          <p className="muted">{formatDayLong(today)}</p>
+          <LogoutButton />
+        </div>
       </header>
 
       <div className="area-today">
