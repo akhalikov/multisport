@@ -587,12 +587,7 @@ td:first-child {
   display: block;
 }
 
-.login-links {
-  display: flex;
-  gap: 1rem;
-}
-
-.login-links a {
+.login .muted a {
   color: inherit;
 }
 

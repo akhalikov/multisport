@@ -21,9 +21,8 @@ export function LoginScreen() {
       <a className="strava-login" href="/api/login/strava">
         <img src="/btn_strava_connect_with_orange.svg" alt="Connect with Strava" width="237" height="48" />
       </a>
-      <p className="muted login-links">
+      <p className="muted">
         <a href="/privacy.html">Privacy</a>
-        <a href="https://www.strava.com/settings/apps">My Strava account</a>
       </p>
     </main>
   )
