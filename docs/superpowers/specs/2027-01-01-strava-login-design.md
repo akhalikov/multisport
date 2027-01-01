@@ -13,7 +13,8 @@ Artur asked for a **Connect with Strava** button on the login screen.
 **Success:** Artur clicks the button, approves once on Strava, and lands on the dashboard with the same
 30-day session that the password gives today. Nobody else can get in with their Strava account.
 
-Artur asked for the button. Everything else below is a proposal for this review.
+Artur asked for the button, and decided on Jan 1, 2027 to **drop the password login**. Everything else below
+is a proposal for this review.
 
 ## 2. Goals, non-goals, anti-goals
 
@@ -21,7 +22,7 @@ Artur asked for the button. Everything else below is a proposal for this review.
 
 - A Strava login that ends in the existing session cookie.
 - Only one Strava account is accepted.
-- The password login keeps working.
+- Strava is the only way in. The password form, `POST /api/login` and `APP_PASSWORD` go away.
 
 **Non-goals**
 
@@ -32,7 +33,7 @@ Artur asked for the button. Everything else below is a proposal for this review.
 
 - Another Strava user sees the dashboard.
 - The athlete ID or a Strava secret is in this public repo, or in a log.
-- Artur is locked out because Strava is down or the Strava subscription has ended.
+- A broken first deploy leaves no way back in (section 8).
 
 ## 3. What Strava requires
 
@@ -62,8 +63,8 @@ no clause about using Strava only as a login. Four rules of the policy matter he
 
 One point is open to reading. Section 5.3 also bans the API "in connection with" the operation of an AI
 application. Here the coach runs outside the app and never sees Strava data, so this design reads the
-rule as met. Strava decides in its sole discretion. If it disagrees, it can close the API app, and the
-password still works.
+rule as met. Strava decides in its sole discretion. If it disagrees, it can close the API app. Then nobody
+can log in until the app gets another login.
 
 ## 4. Approaches
 
@@ -76,15 +77,14 @@ They end in the session cookie from ADR 0010.
 **B. Use the Quarkus OIDC extension.** It has a ready Strava provider, and it handles the flow for us.
 
 - Good: the library owns the security check.
-- Cost: a new dependency with its own session cookie, next to ours. The password login would need a
-  bridge between the two. Its Strava provider also asks for `activity:read` by default. A login does
-  not need that.
+- Cost: a new dependency that brings its own session. It would replace the cookie, the filter and the tests
+  from ADR 0010, which work today. Its Strava provider also asks for `activity:read` by default. A login
+  does not need that.
 
-**C. Replace the password with Strava.**
+**C. Keep the password as a backup.** Artur decided against it.
 
-- Good: one way in, and no password to guess.
-- Cost: a Strava outage locks Artur out. `APP_PASSWORD` also signs the session cookie, so a new signing
-  secret would be needed.
+- Good: a way in when Strava does not work.
+- Cost: two ways in, and a password that anyone can try to guess.
 
 **Pick: A.** The flow is small, and ADR 0010 already has the session.
 
@@ -96,12 +96,6 @@ They end in the session cookie from ADR 0010.
         Multisport
 
   [ Connect with Strava ]      <- official button
-
-  ----------- or -----------
-
-  Password
-  [____________________]
-  [ Log in ]
 
   Privacy · My Strava account
 ```
@@ -117,7 +111,7 @@ If the Strava login fails, the same screen shows one line above the button:
 | `/?login=denied` | You did not approve the Strava login. |
 | `/?login=expired` | The Strava login took too long. Try again. |
 | `/?login=not-allowed` | This Strava account has no access. |
-| `/?login=failed` | Strava did not answer as expected. Try again, or use the password. |
+| `/?login=failed` | Strava did not answer as expected. Try again later. |
 
 The screen shows only these fixed texts, never text from the address. Then it removes `login` from the
 address, so a reload does not show an old error.
@@ -161,7 +155,8 @@ a login that Artur did not start.
 
 ### 5.3 Cookies
 
-- **Session cookie:** no change. Same name, signature, 30 days and `SameSite=Strict`.
+- **Session cookie:** same name, format, 30 days and `SameSite=Strict`. Only the signing key changes:
+  `SESSION_SECRET` replaces `APP_PASSWORD`. So the first deploy ends the sessions that are open now.
 - **State cookie:** `multisport_strava_state`, 10 minutes, `Path=/api/login/strava`, `HttpOnly`,
   `Secure`, **`SameSite=Lax`**. It cannot be `Strict`: the browser comes back from strava.com, and a
   `Strict` cookie is not sent on that request.
@@ -184,38 +179,47 @@ approval in his Strava settings.
 | `STRAVA_CLIENT_ID` | from the Strava API page | the same |
 | `STRAVA_CLIENT_SECRET` | from the Strava API page | the same |
 | `STRAVA_ATHLETE_ID` | Artur's ID | the same |
+| `SESSION_SECRET` | `openssl rand -hex 32` | another random value |
 | `APP_URL` | `https://multisport-production.up.railway.app` | `http://localhost:5173` |
 
 `APP_URL` builds the callback address. The server does not guess it from the request, because Railway's
 proxy and the Vite dev server both change what the server sees.
 
-All four are required, like `APP_PASSWORD`. The app does not start without them. For work that does not
-touch the Strava login, invented values are enough on the Mac. Tests set their own invented values.
+All five are required. The app does not start without them. `APP_PASSWORD` is no longer read.
+
+To open the dashboard on the Mac against the local backend, `backend/.env` needs the real Strava values. For
+other work, invented values are enough. Tests set their own invented values.
 
 ### 5.6 Code
 
-- `SessionFilter` opens exactly two more paths: `/api/login/strava` and `/api/login/strava/callback`.
-  Everything else under `/api` stays closed.
-- `application/`: one new Action takes the code, checks the athlete and returns the existing `Session`.
-  The 30-day lifetime stays in one place.
-- `infrastructure/inbound/`: one resource for the two endpoints, and the state cookie.
+- `SessionFilter` opens exactly two paths: `/api/login/strava` and `/api/login/strava/callback`. Everything
+  else under `/api` is closed, and so is `/api/login` itself.
+- `application/`: `CreateSessionAction` takes the code instead of a password, checks the athlete and returns
+  the same `Session`.
+- `infrastructure/inbound/`: `LoginResource` gets the two endpoints instead of the `POST`, plus the state cookie.
+  `LoginRequest` and the wrong-password error are deleted.
 - `infrastructure/outbound/`: a Strava client that swaps the code. It uses the JDK's HTTP client.
-- `web/`: the button, the divider, the error line and the two links in `LoginScreen.tsx`, the official SVG,
-  and `public/privacy.html`.
+- `web/`: the button, the error line and the two links in `LoginScreen.tsx`, the official SVG,
+  and `public/privacy.html`. The password form and `api.createSession` are deleted.
 
-## 6. What changes for security
+## 6. What changes without the password
 
-- There are now two ways in. The Strava account becomes a key to the dashboard, so it needs a strong
-  password of its own.
-- To end every session, change `APP_PASSWORD`, as today. This also ends sessions that Strava started.
-- To close the Strava way in, delete the Strava API app. The password still works.
+- **Strava is the only key.** Whoever gets into Artur's Strava account gets into the dashboard. That account
+  needs a strong password of its own.
+- **No Strava, no new login.** This happens when Strava is down, when it closes the API app, or perhaps when
+  the subscription ends (Strava's pages do not say what happens then). A session that is already open works
+  until its 30 days end, because the backend asks Strava only at login.
+- **Nobody can guess a password any more.** The signing key is random and is never typed.
+- **To end every session**, change `SESSION_SECRET` and deploy.
+- **The coach is not affected.** It gets its own machine token (the
+  [dashboard design](2026-12-09-dashboard-redesign-design.md)), not a login.
 
 ## 7. Tests
 
 - **Action:** the right athlete gets a session. Another athlete does not. A Strava failure does not.
 - **Resource:** a missing, wrong or old `state` never reaches Strava. Each failure gives its redirect and
   no session cookie.
-- **Filter:** the two new paths are open. `/api/login/strava/` and `/api/login/other` stay closed.
+- **Filter:** the two paths are open. `/api/login`, `/api/login/strava/` and `/api/login/other` are closed.
 - **Integration:** one happy path against a fake Strava server on localhost.
 - **Web:** the button links to `/api/login/strava`. Each reason shows its text. An unknown reason shows
   nothing.
@@ -223,17 +227,20 @@ touch the Strava login, invented values are enough on the Mac. Tests set their o
 
 ## 8. Delivery
 
-One PR: backend, web, screenshots, ADR 0017 (it extends ADR 0010) and the README changes.
+One PR: backend, web, screenshots, ADR 0017 (it replaces the password part of ADR 0010) and the README changes.
 
 Artur does these steps **before he merges that PR**, because the app does not start without the variables:
 
 1. Create the app at [strava.com/settings/api](https://www.strava.com/settings/api). Name `Multisport`,
    callback domain `multisport-production.up.railway.app`.
-2. Add the four variables in Railway.
+2. Add the five variables in Railway. **Leave `APP_PASSWORD` there for now.**
+
+**After the merge:** log in once with Strava on production. If it fails, revert the PR: the password login
+comes back, because `APP_PASSWORD` is still set. When the Strava login works, delete `APP_PASSWORD`.
 
 ## 9. To approve
 
 1. Strava is for login only. Training data stays with Garmin, and no Strava data reaches the coach.
-2. The password stays as a backup.
+2. Strava is the only login, with the limits in section 6 (decided by Artur).
 3. Approach A: our own flow, no new dependency.
 4. A short public privacy page, because Strava's API Policy asks for one.
