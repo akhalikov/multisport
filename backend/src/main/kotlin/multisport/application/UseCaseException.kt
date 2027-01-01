@@ -2,6 +2,7 @@ package multisport.application
 
 import multisport.engine.plan.Finding
 import multisport.engine.plan.Severity
+import java.time.Duration
 import java.time.LocalDate
 
 sealed class UseCaseException(override val message: String) : RuntimeException(message)
@@ -14,6 +15,9 @@ class InvalidDateRangeException(from: LocalDate, to: LocalDate) :
     UseCaseException("from ($from) is after to ($to).")
 
 class InvalidWeekException(message: String) : UseCaseException(message)
+
+class GarminSyncTooSoonException(pause: Duration) :
+    UseCaseException("Wait ${pause.toMinutes()} minutes between two manual syncs.")
 
 // Not a UseCaseException: its answer carries the findings, not only a message.
 class WeekBreaksRulesException(val findings: List<Finding>) : RuntimeException(message(findings)) {

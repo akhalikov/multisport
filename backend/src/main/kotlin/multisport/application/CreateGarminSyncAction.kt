@@ -12,7 +12,10 @@ import multisport.infrastructure.outbound.GarminSyncFailure
 import multisport.infrastructure.outbound.GarminSyncRepository
 import org.jboss.logging.Logger
 import java.time.Clock
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
+import java.util.concurrent.ExecutorService
 
 @ApplicationScoped
 class CreateGarminSyncAction(
@@ -21,12 +24,39 @@ class CreateGarminSyncAction(
     private val garminActivityRepository: GarminActivityRepository,
     private val garminRecoveryRepository: GarminRecoveryRepository,
     private val garminSyncRepository: GarminSyncRepository,
+    private val runningGarminSync: RunningGarminSync,
+    private val executorService: ExecutorService,
     private val clock: Clock,
 ) {
+    @Volatile
+    private var lastManualStartAt: Instant? = null
 
     fun create() {
-        if (!garminClient.hasApiKey()) return
+        if (garminClient.hasApiKey() && runningGarminSync.start()) createAndEnd()
+    }
 
+    // The first sync takes minutes, too long for one HTTP request.
+    fun createInBackground() {
+        if (!garminClient.hasApiKey() || runningGarminSync.isRunning) return
+
+        val now = clock.instant()
+        if (lastManualStartAt?.plus(MANUAL_SYNC_PAUSE)?.isAfter(now) == true) {
+            throw GarminSyncTooSoonException(MANUAL_SYNC_PAUSE)
+        }
+        if (!runningGarminSync.start()) return
+        lastManualStartAt = now
+        executorService.execute(::createAndEnd)
+    }
+
+    private fun createAndEnd() {
+        try {
+            createGarminSync()
+        } finally {
+            runningGarminSync.end()
+        }
+    }
+
+    private fun createGarminSync() {
         val startedAt = clock.instant()
         val failure = try {
             val athleteId = athleteRepository.getAthlete().athleteId
@@ -79,6 +109,7 @@ class CreateGarminSyncAction(
 
         // Garmin allows 31 days for sleep.
         const val RECOVERY_DAYS_PER_REQUEST = 28L
+        val MANUAL_SYNC_PAUSE: Duration = Duration.ofMinutes(5)
         val FIRST_RECOVERY_DAY: LocalDate = LocalDate.of(2026, 7, 1)
         val logger: Logger = Logger.getLogger(CreateGarminSyncAction::class.java)
     }
