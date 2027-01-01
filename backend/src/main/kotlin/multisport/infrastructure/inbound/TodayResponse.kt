@@ -10,4 +10,7 @@ data class TodayResponse(
     val chronicWeeklyTss: Double?,
     val tsb: Double?,
     val reasons: List<String>,
+    val sessions: List<TodaySessionResponse>,
 )
+
+data class TodaySessionResponse(val session: PlannedSessionResponse, val call: String, val swap: PlannedSessionResponse?)

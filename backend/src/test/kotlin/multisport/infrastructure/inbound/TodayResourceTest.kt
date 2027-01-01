@@ -3,10 +3,13 @@ package multisport.infrastructure.inbound
 import io.quarkus.test.junit.QuarkusTest
 import jakarta.inject.Inject
 import multisport.engine.Sport
+import multisport.engine.plan.PlannedSession
+import multisport.engine.plan.SessionKind
 import multisport.infrastructure.outbound.ActivityTestRepository
 import multisport.infrastructure.outbound.AthleteRepository
 import multisport.infrastructure.outbound.AthleteTestRepository
 import multisport.infrastructure.outbound.FixedClockProducer
+import multisport.infrastructure.outbound.PlannedSessionRepository
 import multisport.infrastructure.outbound.RecoveryTestRepository
 import multisport.infrastructure.outbound.TestDatabase
 import org.junit.jupiter.api.BeforeEach
@@ -33,6 +36,9 @@ class TodayResourceTest {
     lateinit var recoveryTestRepository: RecoveryTestRepository
 
     @Inject
+    lateinit var plannedSessionRepository: PlannedSessionRepository
+
+    @Inject
     lateinit var testSession: TestSession
 
     @BeforeEach
@@ -42,7 +48,7 @@ class TodayResourceTest {
     }
 
     @Test
-    fun `get returns EASY when the legs are sore after a steady month`() {
+    fun `get returns EASY when the legs are sore after a steady month, and an easy swap for today's quality ride`() {
         // given
         val today = FixedClockProducer.TODAY
         val athlete = athleteRepository.getAthlete()
@@ -58,6 +64,10 @@ class TodayResourceTest {
             )
         }
         recoveryTestRepository.create(athlete.athleteId, today, hrvStatus = "LOW")
+        plannedSessionRepository.updateWeek(
+            athlete.athleteId, today.minusDays(2),
+            listOf(PlannedSession(today, SessionKind.QUALITY_RIDE, 90 * 60, title = "Sweet spot")),
+        )
 
         // when
         val response = testSession.given().queryParam("legsSore", true).get("/api/today")
@@ -74,5 +84,9 @@ class TodayResourceTest {
         assertEquals(3, reasons.size)
         assertTrue(reasons.first().startsWith("Body check says the legs are sore."))
         assertTrue(reasons.any { "HRV is below your normal band" in it })
+        assertEquals("Sweet spot", json.getString("sessions[0].session.title"))
+        assertEquals("GO_EASY", json.getString("sessions[0].call"))
+        assertEquals("EASY_RIDE", json.getString("sessions[0].swap.kind"))
+        assertEquals(3600, json.getInt("sessions[0].swap.durationS"))
     }
 }

@@ -1,7 +1,8 @@
-import { api, type PlannedSession, type SessionKind, type Sport, type WeekSessions, type WeekType } from '../api'
+import type { PlannedSession, WeekSessions, WeekType } from '../api'
 import { LoadState, SportBar, SportLegend } from '../components'
-import { addDays, formatDayShort, formatDuration, formatHours, formatWeekday, mondayOf } from '../format'
-import { useLoad } from '../useLoad'
+import type { Load } from '../useLoad'
+import { addDays, formatDayShort, formatDuration, formatHours, formatWeekday } from '../format'
+import { KIND_TAG, SPORT, sportWord } from '../sessions'
 
 const WEEK_TYPE: Record<WeekType, string> = {
   LOAD: 'Load week',
@@ -10,42 +11,40 @@ const WEEK_TYPE: Record<WeekType, string> = {
   RACE: 'Race week',
 }
 
-const SPORT: Partial<Record<Sport, { word: string; color: string }>> = {
-  SWIMMING: { word: 'Swim', color: 'var(--swim)' },
-  CYCLING: { word: 'Ride', color: 'var(--bike)' },
-  RUNNING: { word: 'Run', color: 'var(--run)' },
-  STRENGTH: { word: 'Strength', color: 'var(--strength)' },
-  CLIMBING: { word: 'Climbing', color: 'var(--ink-2)' },
-  WALKING_HIKING: { word: 'Walk', color: 'var(--ink-2)' },
-}
-
-const KIND_TAG: Partial<Record<SessionKind, string>> = {
-  QUALITY_RIDE: 'quality',
-  QUALITY_RUN: 'quality',
-  SWIM_QUALITY: 'quality',
-  LONG_RIDE: 'long',
-  LONG_RUN: 'long',
-  BRICK: 'brick',
-  BENCHMARK: 'test',
-  STRENGTH_LEGS: 'legs',
-}
-
-export function WeekPanel({ today }: { today: string }) {
-  const monday = mondayOf(today)
-  const { data: week, error, isLoading, reload } = useLoad(() => api.getWeekSessions(monday), [monday])
-
+export function WeekPanel({
+  weekLoad,
+  today,
+  selectedDay,
+  onSelectDay,
+}: {
+  weekLoad: Load<WeekSessions>
+  today: string
+  selectedDay: string
+  onSelectDay: (day: string) => void
+}) {
+  const week = weekLoad.data
   return (
     <section className="stack" aria-labelledby="this-week">
       <h2 id="this-week" className="section-title">
         This week
       </h2>
-      <LoadState isLoading={isLoading && !week} error={error} onRetry={reload} />
-      {week && <WeekContent week={week} today={today} />}
+      <LoadState isLoading={weekLoad.isLoading && !week} error={weekLoad.error} onRetry={weekLoad.reload} />
+      {week && <WeekContent week={week} today={today} selectedDay={selectedDay} onSelectDay={onSelectDay} />}
     </section>
   )
 }
 
-function WeekContent({ week, today }: { week: WeekSessions; today: string }) {
+function WeekContent({
+  week,
+  today,
+  selectedDay,
+  onSelectDay,
+}: {
+  week: WeekSessions
+  today: string
+  selectedDay: string
+  onSelectDay: (day: string) => void
+}) {
   const days = [0, 1, 2, 3, 4, 5, 6].map((offset) => addDays(week.weekStart, offset))
 
   return (
@@ -63,6 +62,8 @@ function WeekContent({ week, today }: { week: WeekSessions; today: string }) {
             day={day}
             isToday={day === today}
             isPast={day < today}
+            isSelected={day === selectedDay}
+            onSelect={() => onSelectDay(day)}
             sessions={week.sessions.filter((session) => session.date === day)}
           />
         ))}
@@ -85,33 +86,48 @@ function WeekContent({ week, today }: { week: WeekSessions; today: string }) {
   )
 }
 
-function DayColumn({ day, isToday, isPast, sessions }: { day: string; isToday: boolean; isPast: boolean; sessions: PlannedSession[] }) {
+function DayColumn({
+  day,
+  isToday,
+  isPast,
+  isSelected,
+  onSelect,
+  sessions,
+}: {
+  day: string
+  isToday: boolean
+  isPast: boolean
+  isSelected: boolean
+  onSelect: () => void
+  sessions: PlannedSession[]
+}) {
   return (
     <li className={`week-day${isToday ? ' today' : ''}${isPast ? ' past' : ''}`} aria-label={`${formatWeekday(day)} ${formatDayShort(day)}`}>
-      <p className="week-day-name">
-        {formatWeekday(day)} <span className="muted small">{formatDayShort(day)}</span>
-        {isToday && <span className="tag">Today</span>}
-      </p>
-      {sessions.length === 0 && <p className="muted small">Rest</p>}
-      {sessions.map((session, index) => (
-        <SessionBlock key={index} session={session} />
-      ))}
+      <button className="week-day-button" aria-pressed={isSelected} onClick={onSelect}>
+        <span className="week-day-name">
+          {formatWeekday(day)} <span className="muted small">{formatDayShort(day)}</span>
+          {isToday && <span className="tag">Today</span>}
+        </span>
+        {sessions.length === 0 && <span className="muted small">Rest</span>}
+        {sessions.map((session, index) => (
+          <SessionBlock key={index} session={session} />
+        ))}
+      </button>
     </li>
   )
 }
 
 function SessionBlock({ session }: { session: PlannedSession }) {
-  if (session.kind === 'REST') return <p className="muted small">Rest</p>
-  const sport = session.sport ? SPORT[session.sport] : undefined
+  if (session.kind === 'REST') return <span className="muted small">Rest</span>
   const tag = KIND_TAG[session.kind]
   return (
-    <div className="session-block" style={{ borderLeftColor: sport?.color ?? 'var(--hairline)' }}>
-      <p>
-        <strong>{sport?.word ?? 'Session'}</strong> {formatDuration(session.durationS)}
+    <span className="session-block" style={{ borderLeftColor: (session.sport && SPORT[session.sport]?.color) ?? 'var(--hairline)' }}>
+      <span>
+        <strong>{sportWord(session)}</strong> {formatDuration(session.durationS)}
         {tag && <span className="tag">{tag}</span>}
-      </p>
-      {session.title && <p className="small muted">{session.title}</p>}
-    </div>
+      </span>
+      {session.title && <span className="small muted">{session.title}</span>}
+    </span>
   )
 }
 
