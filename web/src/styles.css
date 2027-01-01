@@ -5,63 +5,45 @@
 @import '@fontsource/barlow-condensed/700.css';
 
 :root {
-  color-scheme: light;
-  --page: #e5e9e6;
-  --surface: #f6f8f6;
-  --ink: #1c2a30;
-  --ink-2: #4f5f67;
-  --hairline: #c6cfcb;
-  --focus: #2370cd;
+  color-scheme: light dark;
+  --page: light-dark(#e5e9e6, #10181c);
+  --surface: light-dark(#f6f8f6, #182328);
+  --ink: light-dark(#1c2a30, #e4ebe8);
+  --ink-2: light-dark(#4f5f67, #9aa9ae);
+  --hairline: light-dark(#c6cfcb, #2c3b41);
+  --focus: light-dark(#2370cd, #6aabf1);
 
   /* Trail blazes: the white bands and the three verdict colours. */
-  --blaze-white: #ffffff;
-  --go: #2e7d46;
-  --easy: #e2b022;
+  --blaze-white: light-dark(#ffffff, #dfe5e2);
+  --go: light-dark(#2e7d46, #3a9a58);
+  --easy: light-dark(#e2b022, #d9a722);
   --easy-ink: #1c2a30;
-  --rest: #c2353b;
-  --no-data: #7a868c;
+  --rest: light-dark(#c2353b, #d24a4f);
+  --no-data: light-dark(#7a868c, #6c787d);
 
   /* Categorical (reference palette, validated): swim, bike, run, strength. */
-  --swim: #257de0;
-  --bike: #f47230;
-  --run: #00b894;
-  --strength: #f2a600;
+  --swim: light-dark(#257de0, #338ced);
+  --bike: light-dark(#f47230, #e76624);
+  --run: light-dark(#00b894, #00a888);
+  --strength: light-dark(#f2a600, #d28e05);
   /* Fitness lines. */
-  --ctl: #257de0;
-  --atl: #f47230;
+  --ctl: light-dark(#257de0, #338ced);
+  --atl: light-dark(#f47230, #e76624);
   /* Ordinal intensity ramp: easy, moderate, hard. */
-  --zone-low: #84b9f3;
-  --zone-moderate: #2370cd;
-  --zone-high: #0e3d7e;
+  --zone-low: light-dark(#84b9f3, #9dc8f7);
+  --zone-moderate: light-dark(#2370cd, #338ced);
+  --zone-high: light-dark(#0e3d7e, #1757ac);
 
   --font-body: 'Barlow', system-ui, sans-serif;
   --font-sign: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --page: #10181c;
-    --surface: #182328;
-    --ink: #e4ebe8;
-    --ink-2: #9aa9ae;
-    --hairline: #2c3b41;
-    --focus: #6aabf1;
-    --blaze-white: #dfe5e2;
-    --go: #3a9a58;
-    --easy: #d9a722;
-    --rest: #d24a4f;
-    --no-data: #6c787d;
-    --swim: #338ced;
-    --bike: #e76624;
-    --run: #00a888;
-    --strength: #d28e05;
-    --ctl: #338ced;
-    --atl: #e76624;
-    --zone-low: #9dc8f7;
-    --zone-moderate: #338ced;
-    --zone-high: #1757ac;
-  }
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 * {

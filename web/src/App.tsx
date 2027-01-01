@@ -11,6 +11,7 @@ import { SeasonPanel } from './panels/SeasonPanel'
 import { SessionPanel } from './panels/SessionPanel'
 import { LoadFigures, TodayPanel } from './panels/TodayPanel'
 import { WeekPanel } from './panels/WeekPanel'
+import { ThemeButton } from './ThemeButton'
 import { NotLoggedInContext, useLoad } from './useLoad'
 
 export function App() {
@@ -45,6 +46,7 @@ function Dashboard() {
         <div className="header-side">
           <GarminSyncStatus onSynced={onSynced} />
           <p className="muted">{formatDayLong(today)}</p>
+          <ThemeButton />
           <LogoutButton />
         </div>
       </header>

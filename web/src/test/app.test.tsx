@@ -13,6 +13,7 @@ import season from './fixtures/season.json'
 import today from './fixtures/today.json'
 import week from './fixtures/week.json'
 import { json, mockFetch } from './mockFetch'
+import { mockSystemTheme } from './mockSystemTheme'
 
 const garminSync = {
   enabled: true,
@@ -603,5 +604,38 @@ describe('Dashboard', () => {
     // then
     await screen.findByRole('link', { name: 'Connect with Strava' })
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+})
+
+describe('Theme', () => {
+  it('turns on light mode over a dark system and remembers it', async () => {
+    // given
+    vi.stubGlobal('matchMedia', mockSystemTheme('dark').matchMedia)
+    mockFetch(dashboardRoutes)
+    render(<App />)
+
+    // when
+    await userEvent.click(screen.getByRole('button', { name: 'Light mode' }))
+
+    // then
+    expect(screen.getByRole('button', { name: 'Dark mode' })).toBeInTheDocument()
+    expect(document.documentElement.dataset.theme).toBe('light')
+    expect(localStorage.getItem('theme')).toBe('light')
+  })
+
+  it('follows the system until a mode is chosen', async () => {
+    // given
+    const systemTheme = mockSystemTheme('light')
+    vi.stubGlobal('matchMedia', systemTheme.matchMedia)
+    mockFetch(dashboardRoutes)
+    render(<App />)
+    expect(screen.getByRole('button', { name: 'Dark mode' })).toBeInTheDocument()
+
+    // when
+    act(() => systemTheme.change('dark'))
+
+    // then
+    expect(screen.getByRole('button', { name: 'Light mode' })).toBeInTheDocument()
+    expect(document.documentElement.dataset.theme).toBeUndefined()
   })
 })
