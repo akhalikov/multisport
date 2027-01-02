@@ -1,7 +1,7 @@
 # Web — engineering rules
 
-The **General** principles, **No dead code**, **Comments**, **Naming** and **Testing** sections of
-[`../backend/CLAUDE.md`](../backend/CLAUDE.md) apply here too. On top of them:
+These rules apply to code in `web/`, on top of the repo-level [`CLAUDE.md`](../CLAUDE.md) and the
+code style in `coding-policy` that it links to.
 
 - **The API contract is ADR 0009 / 0010 / 0017 / 0018 / 0019 / 0020 / 0021.** `src/api.ts` mirrors it by hand. Change the ADR, the
   backend and `api.ts` together.
