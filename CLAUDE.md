@@ -44,8 +44,8 @@ Per-folder rules: [backend/CLAUDE.md](backend/CLAUDE.md), [web/CLAUDE.md](web/CL
 
 - **One task, one branch, one PR.** Claude works on its own branch off `main`. It commits there,
   pushes the branch and opens a PR. This holds for docs-only changes too.
-- **Only Artur merges.** Claude never merges its own PR, never pushes to `main` and never
-  force-pushes.
+- **Claude may merge its own PR if the PR has no unapproved ADR.** A PR with an unapproved ADR waits
+  for Artur. Claude never pushes to `main` and never force-pushes.
 - **Commit messages:** one concise **imperative-mood** line per logical change, sentence case,
   **no type prefixes** (no `feat:`/`fix:`), no body. Name specifics and rationale.
 - **PR titles** use the same style as commit messages.
