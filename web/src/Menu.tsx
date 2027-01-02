@@ -54,11 +54,13 @@ function MenuHeader({ changeCount }: { changeCount: number }) {
 
   return (
     <div className="menu-header">
-      <img src="/logo.svg" alt="" />
-      <div className="menu-brand">
-        <strong>Multisport</strong>
-        {athlete && <span className="muted small">{athlete.name}</span>}
-      </div>
+      <a className="menu-home" href="#today" aria-label="Multisport, go to Today" data-tip="Today">
+        <img src="/logo.svg" alt="" />
+        <span className="menu-brand">
+          <strong>Multisport</strong>
+          {athlete && <span className="muted small">{athlete.name}</span>}
+        </span>
+      </a>
       {streak && (
         <p className="streak" data-tip={`${streak.weeks} ${streak.weeks === 1 ? 'week' : 'weeks'} in a row${streak.paused ? ', paused' : ''}`}>
           <span className="visually-hidden">Training streak: </span>
