@@ -41,6 +41,5 @@ The commit message and PR title rules differ from `coding-policy` on purpose.
 
 - **One task, one branch off `main`, one PR**, docs-only changes too. Claude commits, pushes the
   branch and opens the PR. It never pushes to `main` and never force-pushes.
-- **Only Artur merges.**
 - **Commit messages and PR titles:** one concise **imperative-mood** line per logical change, sentence
   case, **no type prefixes** (no `feat:`/`fix:`), no body. Name specifics and rationale.
