@@ -57,6 +57,19 @@ describe('Menu', () => {
     }
   })
 
+  it('opens Today from the logo', async () => {
+    // given
+    window.history.replaceState(null, '', '/#goals')
+    mockFetch(routes)
+    render(<App />)
+
+    // when
+    await userEvent.click(screen.getByRole('link', { name: 'Multisport, go to Today' }))
+
+    // then
+    expect(await screen.findByRole('heading', { level: 1, name: 'Today' })).toBeInTheDocument()
+  })
+
   it('goes back to the page before with the browser', async () => {
     // given
     mockFetch(routes)
