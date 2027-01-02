@@ -9,6 +9,7 @@ import multisport.infrastructure.outbound.FakeGarmin
 import multisport.infrastructure.outbound.FixedClockProducer.Companion.TODAY
 import multisport.infrastructure.outbound.GarminActivityRepository
 import multisport.infrastructure.outbound.GarminRecoveryRepository
+import multisport.infrastructure.outbound.GarminSync
 import multisport.infrastructure.outbound.GarminSyncFailure
 import multisport.infrastructure.outbound.GarminSyncRepository
 import multisport.infrastructure.outbound.TestDatabase
@@ -239,6 +240,39 @@ class CreateGarminSyncActionTest {
     }
 
     @Test
+    fun `createAfterFailure syncs again when Garmin was unavailable`() {
+        // given
+        createLastSync(GarminSyncFailure.GARMIN_UNAVAILABLE)
+
+        // when
+        createGarminSyncAction().createAfterFailure()
+
+        // then
+        assertNull(garminSyncRepository.getLastSync()!!.failure)
+        assertEquals(1, tokenRequestCount())
+    }
+
+    @Test
+    fun `createAfterFailure does nothing after a good sync or another failure`() {
+        // given
+        val failures = listOf(
+            null,
+            GarminSyncFailure.KEY_REFUSED,
+            GarminSyncFailure.TOO_MANY_REQUESTS,
+            GarminSyncFailure.UNEXPECTED,
+        )
+
+        // when
+        failures.forEach { failure ->
+            createLastSync(failure)
+            createGarminSyncAction().createAfterFailure()
+        }
+
+        // then
+        assertEquals(emptyList(), fakeGarmin.requests)
+    }
+
+    @Test
     fun `createInBackground does nothing while another sync runs`() {
         // given
         val runningGarminSync = RunningGarminSync().apply { start() }
@@ -317,6 +351,9 @@ class CreateGarminSyncActionTest {
         executorService,
         clock,
     )
+
+    private fun createLastSync(failure: GarminSyncFailure?) =
+        garminSyncRepository.create(GarminSync(clock.instant(), clock.instant(), failure))
 
     private fun tokenRequestCount() = fakeGarmin.requests.count { "/token" in it }
 

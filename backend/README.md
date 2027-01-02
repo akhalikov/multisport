@@ -63,7 +63,8 @@ which sets the cookie for the one allowed athlete. The design is in
 
 `GarminSyncJob` reads new activities and recovery days from Garmin at 07:30, 10:30 and 21:30, Warsaw time
 ([ADR 0019](../docs/adr/0019-sync-garmin-inside-the-app-with-the-personal-api.md)). The **Sync now** button
-starts the same sync by hand. Only one sync runs at a time.
+starts the same sync by hand. Only one sync runs at a time. When Garmin does not answer, the job tries
+again 7 and 17 minutes later.
 
 TSS is computed on every read, from the thresholds in `athletes`.
 

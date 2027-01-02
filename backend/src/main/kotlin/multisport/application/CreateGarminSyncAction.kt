@@ -35,6 +35,10 @@ class CreateGarminSyncAction(
         if (garminClient.hasApiKey() && runningGarminSync.start()) createAndEnd()
     }
 
+    fun createAfterFailure() {
+        if (garminSyncRepository.getLastSync()?.failure == GarminSyncFailure.GARMIN_UNAVAILABLE) create()
+    }
+
     // The first sync takes minutes, too long for one HTTP request.
     fun createInBackground() {
         if (!garminClient.hasApiKey() || runningGarminSync.isRunning) return
